@@ -1,0 +1,1159 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta charset="utf-8">
+<title>Fluence Recommender Preview</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --panel2:#1e222b; --line:#2a2f3a;
+    --text:#e8eaed; --muted:#9aa3af; --accent:#4fb3ff; --good:#3ddc84; --warn:#f2c94c; --bad:#eb5757;
+    --teal:#2dd4bf; --banner-bg:#0d3b4f; --banner-line:#1d5a73; --banner-text:#cfe9e6;
+    color-scheme: dark;   /* deliberately single dark look */
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+  .wrap{max-width:1040px;margin:0 auto;padding:24px 18px 60px;}
+  h1{font-size:1.35rem;margin:0 0 4px;}
+  .sub{color:var(--muted);font-size:.85rem;margin:0 0 20px;}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  @media (max-width:760px){.grid{grid-template-columns:1fr;}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;}
+  .card h2{font-size:.95rem;margin:0 0 12px;color:var(--accent);text-transform:uppercase;letter-spacing:.04em;}
+  .row{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+  .row label{flex:0 0 170px;font-size:.85rem;color:var(--muted);}
+  .row input[type=range]{flex:1;}
+  .row select, .row input[type=number]{flex:1;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:.85rem;}
+  .row .val{flex:0 0 80px;text-align:right;font-variant-numeric:tabular-nums;font-size:.85rem;}
+  .rangebox{background:var(--panel2);border-radius:10px;padding:20px;text-align:center;}
+  .rangebox .big{font-size:1.9rem;font-weight:700;color:var(--good);}
+  .rangebox .lbl{color:var(--muted);font-size:.8rem;margin-top:4px;}
+  .badge{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:600;font-size:.78rem;}
+  .badge.kill{background:rgba(61,220,132,.15);color:var(--good);}
+  .badge.stun{background:rgba(242,201,76,.15);color:var(--warn);}
+  .badge.null{background:rgba(122,130,144,.15);color:var(--muted);}
+  .flag{margin-top:12px;padding:10px 12px;border-radius:8px;font-size:.82rem;}
+  .flag.ok{background:rgba(61,220,132,.12);color:var(--good);}
+  .flag.warn{background:rgba(242,201,76,.12);color:var(--warn);}
+  .flag.bad{background:rgba(235,87,87,.12);color:var(--bad);}
+  table.pop{width:100%;border-collapse:collapse;margin-top:14px;font-size:.8rem;}
+  table.pop th,table.pop td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right;}
+  table.pop th:first-child,table.pop td:first-child{text-align:left;}
+  .note{font-size:.75rem;color:var(--muted);margin-top:14px;line-height:1.5;}
+  .epistats{margin-top:12px;font-size:.82rem;color:var(--muted);}
+  .epistats b{font-variant-numeric:tabular-nums;}
+  .legend{margin-top:10px;display:flex;flex-wrap:wrap;gap:10px 18px;font-size:.75rem;color:var(--muted);}
+  .legend .li{display:inline-flex;align-items:center;gap:6px;}
+  .legend .sw{width:20px;height:2px;background:var(--accent);display:inline-block;}
+  .legend .sw.dash{background:none;border-top:2px dashed var(--accent);height:0;}
+  .teaser-banner{background:linear-gradient(90deg,var(--banner-bg),var(--bg));border:1px solid var(--banner-line);border-left:4px solid var(--teal);border-radius:8px;padding:10px 14px;margin-bottom:18px;font-size:.82rem;color:var(--banner-text);line-height:1.5;}
+  .teaser-banner b{color:var(--teal);}
+  .engine-ver{font-size:.72rem;color:var(--muted);text-align:center;margin:22px 0 0;}
+</style>
+<div class="wrap">
+  <div class="teaser-banner"><b>Preview build.</b> This demo is limited to the 694&nbsp;nm ruby, the 810&nbsp;nm diode and the tri-wavelength (755/810/1064&nbsp;nm) diode. The full tool covers more wavelengths, IPL systems and additional clinical detail &#x2014; get in touch to learn more.</div>
+  <h1>Fluence Range Recommender</h1>
+  <p class="sub">Given a device's specs and a client's hair/skin profile, estimates a workable fluence range across the range of follicle maturities typically present in a treatment area.</p>
+  <div class="grid">
+    <div class="card">
+      <h2>Laser device</h2>
+      <div class="row"><label>Wavelength</label><select id="wl"></select></div>
+      <div class="row" id="triRow"><label>Output split 755 : 810 : 1064</label>
+        <input type="number" id="tri755" min="0" max="5" step="0.05" value="1" style="flex:1;min-width:0">
+        <input type="number" id="tri810" min="0" max="5" step="0.05" value="1" style="flex:1;min-width:0">
+        <input type="number" id="tri1064" min="0" max="5" step="0.05" value="0.3" style="flex:1;min-width:0"></div>
+      <div class="note" id="triNote" style="margin-top:-6px;margin-bottom:12px;"></div>
+      <div class="row"><label>Device max fluence</label><input type="range" id="Fmax" min="10" max="150" step="1" value="120"><span class="val" id="Fmax_v"></span></div>
+      <div class="row" id="pwModeRow"><label>Pulse width</label><select id="pwMode"><option value="auto">Set by the device (follows the fluence)</option><option value="manual">I set it myself</option></select></div>
+      <div class="row" id="tauRow"><label>Pulse duration</label><input type="range" id="tau" min="0" max="100" step="1" value="77"><span class="val" id="tau_v"></span></div>
+      <div class="row" id="spotRow"><label>Spot size (mm)</label><input type="range" id="spot" min="3" max="25" step="0.5" value="20"><span class="val" id="spot_v"></span></div>
+      <div class="row" id="dWRow"><label>Spot width (mm)</label><input type="range" id="dW" min="5" max="50" step="1" value="12"><span class="val" id="dW_v"></span></div>
+      <div class="row" id="dLRow"><label>Spot length (mm)</label><input type="range" id="dL" min="5" max="100" step="1" value="20"><span class="val" id="dL_v"></span></div>
+      <div class="row" id="iplWRow"><label>IPL spot width (mm)</label><input type="range" id="iplW" min="8" max="50" step="1" value="15"><span class="val" id="iplW_v"></span></div>
+      <div class="row" id="iplLRow"><label>IPL spot length (mm)</label><input type="range" id="iplL" min="10" max="100" step="1" value="50"><span class="val" id="iplL_v"></span></div>
+      <div class="row" id="diodePowerRow"><label>Diode output power (W)</label><input type="range" id="diodePower" min="200" max="5000" step="10" value="720"><span class="val" id="diodePower_v"></span></div>
+      <div class="note" id="diodePowerNote" style="margin-top:-6px;margin-bottom:12px;"></div>
+      <div class="row" id="iplCalRow"><label>How does your IPL console report fluence?</label><select id="iplCal">
+        <option value="filtered">After the filter (at the light guide)</option>
+        <option value="lamp">Total lamp output (before the filter)</option>
+        <option value="unsure">Not sure</option>
+        <option value="custom">Custom filter throughput</option>
+      </select></div>
+      <div class="row" id="iplThruRow"><label>Filter throughput (%)</label><input type="range" id="iplThru" min="30" max="100" step="1" value="100"><span class="val" id="iplThru_v"></span></div>
+      <div class="note" id="iplCalNote" style="margin-top:-6px;margin-bottom:12px;"></div>
+
+      <h2 style="margin-top:20px;">Client</h2>
+      <div class="row"><label>Skin tone</label><select id="fst"></select></div>
+      <div class="row"><label>Hair shade</label><select id="shade"></select></div>
+      <div class="row"><label>Shaft thickness</label><select id="shaft"></select></div>
+      <div class="row"><label>Body site</label><select id="site"></select></div>
+    </div>
+
+    <div>
+      <div class="row" style="display:block;margin-bottom:14px;"><strong style="color:var(--accent);text-transform:uppercase;" id="coolNote"></strong></div>
+      <div class="card">
+      <h2>Recommended fluence range</h2>
+      <div id="rangeOut"></div>
+      <div id="flags"></div>
+      <div id="depth4Out" style="margin-top:14px;"></div>
+      <div class="epistats" id="epiStats"></div>
+      <table class="pop" id="popTable"></table>
+      <div class="note">
+        The recommended range is the fluence needed for a full (100%) Kill at each depth across the site's typical dermal-papilla depth band, from the easiest depth (range minimum) to the hardest (range maximum) &#x2014; the same figures as the "F needed for Kill" column below. Body site sets that depth band (a placeholder estimate pending clinical confirmation &#x2014; easy to adjust). Device min fluence is assumed to be 1 J/cm&#xB2;, skin cooling before treatment is assumed per the ice-pack guidance above (based on skin tone), and the epidermal caution limit is fixed at 45&#xB0;C. Epidermal temperature is a model estimate, not a validated safety limit &#x2014; always follow your device manufacturer's clinical guidance for epidermal safety.<br><br>
+        <b>Kill to 4 mm.</b> The second box gives the lowest fluence that reaches Kill (both bulge and DP / matrix) for every follicle whose DP sits between the site's maturity midpoint and 4 mm deep. Shallower, earlier-anagen follicles are not included: in this model their matrix is too small and lightly pigmented to reach Kill at any practical fluence, and they are caught in later sessions as they mature. In this model the bulge, not the DP, usually sets the Kill fluence; its stem cells are placed 75 &#xB5;m from the hair shaft surface, from published follicle measurements (Kim et al. 1999).<br><br>
+        <b>Pulse width on diodes (24 Oct 2026).</b> Most diode lasers run at a fixed peak power: you set the fluence and the device sets the pulse width (pulse width = fluence &#xD7; spot area &#xF7; power). That is the default here, and the pulse widths shown are the ones the device will use. Higher fluence therefore also means a longer pulse. Choose "I set it myself" only if your device lets you set the pulse width independently.<br><br>
+        <b>Does diode power matter?</b> Higher power mainly helps finer hair; for thick hair it mostly shortens the pulse. The target is the bulge, about 75 &#xB5;m from the shaft, and heat takes tens of milliseconds to get there. A thick shaft holds its heat long enough to feed the bulge even through a long pulse, so a 720 W and a 4000 W diode need similar fluences (black, thick hair: about 24 against 21 J/cm&#xB2;). A fine shaft cools in about a millisecond, so at low power the long pulse lets it lose heat almost as fast as it gains it: medium hair needs about 30&#x2013;40% less fluence at 4000 W than at 720 W, and fine hair is only reachable at around 2000 W and above.<br><br>
+        <b>Diode output power (2026-09-14).</b> For the three diode wavelengths only, a second, physically-derived fluence ceiling now applies alongside the flat "Device max fluence" slider: F<sub>max</sub>(&#x3C4;) = (power &#xF7; spot area) &#xD7; pulse duration &#x2014; a hardware limit on how fast a diode's rated optical output can pump energy into the spot, which unlike the flat slider gets more restrictive at shorter pulse durations and larger spot sizes. Whichever cap is lower for the current settings is the one that governs achievability, and the flags below say which one is biting. This doesn't apply to ruby, alexandrite, Nd:YAG, or IPL, which aren't specified by a continuous output-power rating the same way.
+      </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px;">
+    <h2>Retreatment interval</h2>
+    <div class="row"><label>Which treatment number is this?</label><select id="txNo"></select></div>
+    <div id="intervalOut"></div>
+    <div class="note" id="intervalNote"></div>
+  </div>
+
+  <div class="card" style="margin-top:16px;">
+    <h2>Population dose-response</h2>
+    <canvas id="chartPop" style="width:100%;height:240px;display:block;"></canvas>
+    <div class="legend">
+      <span class="li"><i class="sw" style="background:#3ddc84"></i>% Kill</span>
+      <span class="li"><i class="sw" style="background:#f2c94c"></i>% Stun</span>
+      <span class="li"><i class="sw dash" style="border-top-color:#7a8290"></i>% Null</span>
+      <span class="li"><i class="sw" style="background:var(--accent)"></i>Target coverage</span>
+      <span class="li"><i class="sw" style="background:#3ddc84;border-top:none;"></i>Recommended min</span>
+      <span class="li"><i class="sw" style="background:#eb5757"></i>Recommended max</span>
+    </div>
+    <div class="note">Across the population of follicle depths for the selected body site (the same spread used in the table above), this shows what fraction reach Kill, Stun, or Null at each candidate fluence &#x2014; the horizontal line marks the target population coverage the recommended minimum is solved against.</div>
+  </div>
+</div>
+<p class="engine-ver" id="engineVer"></p>
+<script>
+// ============================================================================
+// hrcfull v2 physics engine (browser build) -- rebuilt around v15's real-units
+// physics. See project notes ("matrix-descent-source-review.md") for the full
+// derivation. This file is the shared core embedded in both the calculator
+// page and the fluence-recommender app.
+// ============================================================================
+"use strict";
+// ==== SHARED ENGINE (hrcfull v2, Jia pair) -- keep identical in all three tools ====
+// ENGINE_VERSION identifies this physics build. It is shown in every tool's footer
+// and checked by release/tests.js. Bump it whenever anything in this file changes.
+var ENGINE_VERSION="2026-12-02";
+var ENGINE_SUMMARY="Jia et al. Arrhenius constants; bulge 75 \u00B5m from the shaft; CAL_K 0.975; multi-wavelength diodes weighted by line output";
+
+// ---- real material constants (from v15 Inputs sheet, hair/matrix) ----
+var K_HAIR=0.5, RHO_HAIR=1410, C_HAIR=2250;
+var RHOC_HAIR = (RHO_HAIR*C_HAIR)/1e6;     // J/(cm^3 K)
+var ALPHA     = (K_HAIR/(RHO_HAIR*C_HAIR))*1e4; // cm^2/s
+
+// ---- Arrhenius pair: Jia et al. (skin), A = 1.8e51 s^-1, Ea = 3.27e5 J/mol ----
+// Decision (24 Oct 2026, Mike): Jia's pair adopted for all tools and papers,
+// replacing v15's "collagen" pair (5.6e63 / 429834), whose published source
+// was never traced. Jia's pair is widely used in the literature and matches
+// the SPT papers and teaching material. It needs ~16 C lower peak
+// temperatures than the old pair for the same Omega at millisecond
+// timescales, so every Kill/Stun fluence falls (roughly a quarter to a third).
+// CAL_K below was fitted with the old pair. It is a scale on absorbed energy
+// (peak temperature rise), and the separate Omega=1 and Omega=4.6 fits agreed
+// to 0.3%, so it should carry over largely unchanged -- SUPPORTED, not
+// re-verified: re-run the converged reference solver with this pair to confirm.
+var RGAS=8.314462618, A_ARR=1.8e51, EA=327000;
+
+// ---- optical propagation (kept from the original hrcfull tool -- already
+//      real, literature-grounded values; not part of the v15 rebuild) ----
+// BULGE_OFF (24 Oct 2026, Mike's decision): distance from the shaft surface to
+// the bulge stem cells (basal layer of the outer root sheath) = 75 um, was 25 um.
+// Source: Kim et al., Acta Derm Venereol 1999;79:214-216, Table II, normal scalp
+// controls: shaft 112.9 um, ORS diameter 266.7 um -> shaft-to-ORS-edge 77 um,
+// basal-cell centre ~72 um; miniaturised follicles give 68-82 um, so the distance
+// is roughly independent of shaft size (fixed, not scaled). Measured in the lower
+// follicle, not at the bulge, and after paraffin shrinkage: 75 um adds a little
+// margin (SUPPORTED). This is the most sensitive parameter for the bulge Kill.
+var D_EPI=0.008, BUILDUP=2.0, BULGE_OFF=0.0075, RHOC_SKIN=3.8;
+var FMEL={I:0.02,II:0.04,III:0.09,IV:0.16,V:0.24,VI:0.33};
+var FST_LABELS={I:"I (very fair)",II:"II (fair)",III:"III (medium)",IV:"IV (olive)",V:"V (brown)",VI:"VI (black)"};
+function muaMelShape(l){ return 6.6e11*Math.pow(l,-3.33); }
+function musP(l){ return 45.3*Math.pow(l/500,-1.292); }
+var WATER={600:0.0024,694:0.006,755:0.026,808:0.02,900:0.07,940:0.28,1000:0.36,1064:0.12,1150:0.62,1200:1.02};
+var BLOOD={600:3.0,694:2.5,755:4.5,808:4.3,900:5.2,940:5.5,1000:5.2,1064:4.4,1200:4.0};
+function interp(tbl,l){
+  var k=Object.keys(tbl).map(Number).sort(function(a,b){return a-b;});
+  if(l<=k[0])return tbl[k[0]]; if(l>=k[k.length-1])return tbl[k[k.length-1]];
+  for(var i=0;i<k.length-1;i++) if(l>=k[i]&&l<=k[i+1]){
+    var t=(l-k[i])/(k[i+1]-k[i]); return tbl[k[i]]*(1-t)+tbl[k[i+1]]*t;
+  }
+}
+function muaDerm(l){ return 0.10+0.65*interp(WATER,l)+0.02*interp(BLOOD,l); }
+function mueff(l){ var a=muaDerm(l),s=musP(l); return Math.sqrt(3*a*(a+s)); }
+// Lamp spectrum (4 Oct 2026, Mike's decision): PhotoNova xenon IPL spectrum from
+// Mike's IPL_spectrum_V5_0.xlsx ('Hair temps' sheet), relative intensity, 350-1200 nm
+// at 10 nm, replacing the earlier assumed analytic shape (l/800)^-1.6*exp(...).
+// With ideal long-pass filters it predicts 430/480/515/640/695 nm transmissions of
+// 0.93/0.83/0.77/0.59/0.52 against Mike's metered 0.94/0.88/0.79/0.67/0.58.
+// The residual excess (2-14%) is unresolved: either infrared beyond 1200 nm (not in
+// this spectrum, which likely stops at the spectrometer's range) or the meter's
+// detector response. Output above 1200 nm is not represented here.
+var LAMP_L0=350, LAMP_DL=10;
+var LAMP_I=[0.05,5,11,20,25,31,35,38,41,44,46,46,51,43,45,40,40,39.8,39.6,40.5,39,38,37,36,35.5,35,34,33,32,31.5,31,30,30,30.5,29,27,26.8,26.6,28,26.2,26,34,22,25.4,25,24,27,65,47,25,20,20,25,56.5,38,45,33,45,27,33,31,20,20,33,20,33,23,20,20,20,20,20,20,20,20,20,19.5,19,18,17,16,15,13,12,7,2];
+function lampS(l){
+  var x=(l-LAMP_L0)/LAMP_DL; if(x<0||x>LAMP_I.length-1) return 0;
+  var i=Math.min(Math.floor(x),LAMP_I.length-2), f=x-i;
+  return LAMP_I[i]*(1-f)+LAMP_I[i+1]*f;
+}
+// fraction of unfiltered (350-1200 nm) lamp output passing an ideal long-pass filter
+function lampFraction(cut){
+  var a=0,b=0; for(var l=350;l<=1200;l+=1){ var s=lampS(l); b+=s; if(l>=cut) a+=s; } return a/b;
+}
+function tauVal(p){ return Math.round(Math.pow(10,-0.3+(p/100)*3.0)*10)/10; }
+
+var WL=[
+  {id:"694", name:"694 nm Ruby",       type:"mono", lam:694},
+  {id:"755", name:"755 nm Alexandrite",type:"mono", lam:755},
+  {id:"810", name:"810 nm Diode",      type:"mono", lam:810},
+  // Tri-wavelength diode. Default split from Mike Murphy's spectrophotometer measurements
+  // (2025): 755 and 810 nm about equal, 1064 nm about 30% of either (editable in the UI).
+  {id:"tri", name:"Tri-wavelength diode (755/810/1064 nm)", type:"mix", mix:[{l:755,wt:1},{l:810,wt:1},{l:1064,wt:0.3}]},
+  {id:"940", name:"940 nm Diode",      type:"mono", lam:940},
+  {id:"1060",name:"1060 nm Diode",     type:"mono", lam:1060},
+  {id:"1064",name:"1064 nm Nd:YAG",    type:"mono", lam:1064},
+  {id:"ipl650",name:"IPL 650-1200 nm", type:"band", lo:650, hi:1200},
+  {id:"ipl695",name:"IPL 695-1200 nm", type:"band", lo:695, hi:1200}
+];
+
+// ---- real absolute hair-shaft absorption (cm^-1), anchored to v15's
+//      Absorption_Standards (810nm diode, black hair = 10250 m^-1) ----
+var MUA_BLACK_810_CM = 10250/100; // 102.5 cm^-1
+function muaMelReal(l){ return MUA_BLACK_810_CM * (muaMelShape(l)/muaMelShape(810)); }
+
+// Hair-shade absorption multipliers (relative to black). 24 Oct 2026, Mike's
+// decision: order corrected so absorption falls monotonically with lighter
+// shade -- black 1.0, dark brown 0.82, mid brown 0.68, light brown 0.55 (the
+// previous build had dark and light brown swapped, so dark-brown hair got
+// two-thirds of its absorption). Values are Mike's; source to be cited.
+var HAIR_SHADES=[
+  {id:"white", name:"White / grey", mult:0.03},
+  {id:"blonde",name:"Blonde",       mult:0.18},
+  {id:"red",   name:"Red",          mult:0.45},
+  {id:"lbrown",name:"Light brown",  mult:0.55},
+  {id:"mbrown",name:"Mid brown",    mult:0.68},
+  {id:"dbrown",name:"Dark brown",   mult:0.82},
+  {id:"black", name:"Black",        mult:1.0}
+];
+
+// ---- v15's EMTS(z) developmental-optical-target depth coupling ----
+var EMTS_Z50=3.5, EMTS_MEL_K=3.0, EMTS_SIZE_K=2.2;
+var RADIUS_MIN_UM=20, RADIUS_MAX_UM=50, RADIUS_REF_UM=50;
+function sMel(zMm){ return 1/(1+Math.exp(-EMTS_MEL_K*(zMm-EMTS_Z50))); }
+function radiusUm(zMm){ return RADIUS_MIN_UM + (RADIUS_MAX_UM-RADIUS_MIN_UM)/(1+Math.exp(-EMTS_SIZE_K*(zMm-EMTS_Z50))); }
+function emtsSizeOld(zMm){ return Math.pow(radiusUm(zMm)/RADIUS_REF_UM,4); } // v15's size^4 -- retired, kept only to fix the normalisation below
+
+// ---- EMTS revision (30 Sep 2026, Mike's decision) ----
+// Three changes, all to remove artificial steepness in the DP/matrix term:
+//  1. Matrix size now enters ONCE. Previously it entered three times: v15's
+//     size^4 absorption multiplier, a growing annulus area in geom(), and the
+//     annulus heat-kernel proxy (whose read-out point moved many source widths
+//     from the Gaussian centre as the matrix thinned -- an artefact worth ~e^-60
+//     for immature follicles). geom() is now fixed at v15's mature geometry
+//     (matrix radius = 3 x papilla), as in v15 itself.
+//  2. size^4 (unsourced) is replaced by the exact confinement efficiency of a
+//     uniformly heated cylinder (axis): eta(x) = 1 - e^(-1/x) + E1(1/x)/x,
+//     x = tau_p/tau_r, tau_r = d^2/(16 alpha), d = 2 x radiusUm(z). The size
+//     factor is eta(small)/eta(mature): the loss of PEAK temperature from a
+//     smaller absorber cooling faster during the pulse. It depends on pulse
+//     duration (short pulses shrink the size penalty), which size^4 ignored.
+//     For an IPL train the sub-pulse duration is used (approximation).
+//  3. MMAX lowered from v15's 5 to a best guess of 2, bounds 1-3 (HYPOTHESIS).
+//     Keratinisation concentrates shaft melanin, so the hydrated matrix need
+//     not exceed the shaft; MMAX=5 drove DP peaks to ~330 C at bulge-Kill
+//     fluences, far outside a conduction-only model.
+// EMTS_NORM keeps emts(5mm) equal to its previous value, so with MMAX=5 the
+// v15 reference case (and hence CAL_K) is reproduced exactly; at MMAX=2 every
+// DP/matrix threshold at maturity rises by 5/2 relative to v15.
+var MMAX = 2;
+function E1(x){
+  if(x<1){ var s=-0.5772156649015329-Math.log(x), t=1; for(var k=1;k<60;k++){ t*=-x/k; s-=t/k; } return s; }
+  var f=0; for(var n=60;n>=1;n--) f=n/(1+n/(x+f)); return Math.exp(-x)/(x+f);
+}
+function etaCyl(x){ if(x<1e-6) return 1; return 1-Math.exp(-1/x)+E1(1/x)/x; }
+function tauRms(dUm){ var d=dUm*1e-4; return d*d/(16*ALPHA)*1000; }
+function sizeFactor(zMm,tauMs){
+  var t=Math.max(tauMs||10,1e-3);
+  return etaCyl(t/tauRms(2*radiusUm(zMm)))/etaCyl(t/tauRms(2*radiusUm(5)));
+}
+var EMTS_NORM = emtsSizeOld(5);
+function emts(zMm,tauMs){ return sMel(zMm)*sizeFactor(zMm,tauMs)*EMTS_NORM; }
+var RADIUS_UM_AT_5MM = radiusUm(5);
+var MATRIX_TO_PAPILLA_AT_MATURITY = 3; // v15's own fixed validation-geometry ratio
+
+// EMTS_Z50=3.5mm is v15's own calibration point -- it tracks ONE follicle's
+// progress through ITS OWN anagen descent, not an absolute anatomical ceiling.
+// v15's underlying data was, by agreement, taken as the LEG reference. Other
+// body sites' follicles reach their own developmental midpoint at a different
+// ABSOLUTE depth (thinner facial dermis/smaller terminal follicles -> shallower
+// midpoint; coarser/deeper sites -> deeper midpoint) even though the underlying
+// melanisation/growth PROGRAM is the same. S.z50Site (mm) carries that site's
+// own midpoint; effectiveDepthMm rescales actual depth onto the leg-calibrated
+// curve so a fully-mature-but-anatomically-shallow follicle isn't mis-read as
+// immature. Leave S.z50Site unset (defaults to EMTS_Z50) for leg / no-site
+// context, e.g. the plain calculator.
+function effectiveDepthMm(zMm, z50Site){
+  var z50 = z50Site || EMTS_Z50;
+  return zMm * (EMTS_Z50/z50);
+}
+
+function geom(S){
+  var rPapilla = S.dsh/2;
+  // fixed mature geometry (EMTS revision, 30 Sep 2026): size now enters only via emts()
+  var rMatrix = rPapilla * MATRIX_TO_PAPILLA_AT_MATURITY;
+  return {rPapilla:rPapilla, rMatrix:rMatrix};
+}
+
+function fluenceAt(l,S,zCm){
+  // epidermal melanin absorption -- UNCHANGED from the original hrcfull tool's
+  // own relative scale (not part of the v15 rebuild scope; muaMelShape here
+  // plays exactly the role original.js's muaMel(l) did).
+  var muEpi = S.fmel*muaMelShape(l) + (1-S.fmel)*0.30;
+  var Tepi = Math.exp(-muEpi*D_EPI);
+  var sp = Math.pow(S.D/(S.D+1.5*zCm),2);
+  return {ratio: Tepi*BUILDUP*sp*Math.exp(-mueff(l)*zCm), Tepi:Tepi};
+}
+
+// calibration factor, refitted 24 Sep 2026 (was 0.846). The original fit
+// used v15's dashboard figures (4.602 / 4.922 J/cm2), which come from a
+// pasted static sweep table generated by the older v4 solver, running ~5%
+// cooler than v15's own live sheet, and further inflated by v15's 20 ms
+// integration cut-off, 10 um grid and planar r=0 stencil. Refitted against
+// the CONVERGED reference values at v15's reference case (810nm/10ms/5mm
+// depth/black hair): F(Omega=1)=3.98-4.01, F(Omega=4.6)=4.27-4.30 J/cm2
+// (corrected workbook and independent Crank-Nicolson solver agree <0.7%).
+// Separate fits gave 0.974 (Omega=1) and 0.977 (Omega=4.6); 0.975 adopted.
+// Effect: every Kill fluence falls by ~13%. CAL_K is not a pure
+// discretisation factor -- it also absorbs the simplified matrix-annulus
+// geometry, 37 vs 35 C baseline, the 5mm maturity factor (0.907 vs 1.0).
+// Must stay identical to fluence_recommender's CAL_K; deploy together.
+var CAL_K = 0.975;
+
+function specific(w,S){
+  var slices = (w.type==="mono") ? [{l:w.lam,wt:1}]
+    : (w.type==="mix") ? (function(){ // multi-wavelength diode: lines weighted by share of output
+        var tot=0; w.mix.forEach(function(m){ tot+=m.wt; });
+        return w.mix.filter(function(m){return m.wt>0;}).map(function(m){ return {l:m.l, wt:m.wt/tot}; });
+      })()
+    : (function(){
+    var out=[], tot=0;
+    for(var l=w.lo;l<=w.hi;l+=10){ var s=lampS(l); // 10 nm: resolves the xenon lines at 820-920 nm
+      out.push({l:l,wt:s}); tot+=s; }
+    out.forEach(function(o){ o.wt/=tot; });
+    return out;
+  })();
+  var geo = geom(S);
+  var areaShaft  = Math.PI*Math.pow(S.dsh/2,2);
+  var areaMatrix = Math.PI*(Math.pow(geo.rMatrix,2)-Math.pow(geo.rPapilla,2));
+  var EshPerF=0, EmxPerF=0, TepiAvg=0, epiAbsAvg=0;
+  for(var i=0;i<slices.length;i++){
+    var sl=slices[i];
+    var muShaft  = muaMelReal(sl.l)*S.shadeMult;
+    var muMatrix = muShaft*MMAX*emts(effectiveDepthMm(S.zb*10, S.z50Site), S.tau||S.tsub);
+    var fB = fluenceAt(sl.l,S,S.z);
+    var fM = fluenceAt(sl.l,S,S.zb);
+    EshPerF += sl.wt * muShaft  * fB.ratio * areaShaft  * CAL_K;
+    EmxPerF += sl.wt * muMatrix * fM.ratio * areaMatrix * CAL_K;
+    TepiAvg += sl.wt*fB.Tepi;
+    epiAbsAvg += sl.wt*(1-fB.Tepi);
+  }
+  return {EshPerF:EshPerF, EmxPerF:EmxPerF, rPapilla:geo.rPapilla, rMatrix:geo.rMatrix, Tepi:TepiAvg, epiAbs:epiAbsAvg};
+}
+
+// ---- 2D cylindrical diffusion kernel (both compartments; final geometry decision) ----
+var NP=32, NT=50, TAIL=200, MDEP=24, MDEP_COARSE=10;
+function buildKernel(r0,r,tau,coarse){
+  var nP=coarse?16:NP, nT=coarse?28:NT, mDep=coarse?MDEP_COARSE:MDEP;
+  var tp=Math.max(tau/1000,1e-6);
+  var dtDep=tp/mDep;
+  var depT=new Array(mDep);
+  for(var j=0;j<mDep;j++) depT[j]=(j+0.5)*dtDep;
+  function greenWeight(w2){ return Math.exp(-(r*r)/w2)/(Math.PI*w2); }
+  var pts=[];
+  var dtp=tp/nP;
+  for(var i=0;i<nP;i++){
+    var t=(i+0.5)*dtp, g=0;
+    for(j=0;j<mDep;j++){ if(depT[j]>t) continue; g+=greenWeight(r0*r0+4*ALPHA*(t-depT[j])); }
+    g/=mDep;
+    pts.push({dt:dtp,g:g});
+  }
+  var l0=Math.log(tp), l1=Math.log(tp*TAIL), dl=(l1-l0)/nT;
+  for(i=0;i<nT;i++){
+    var a=Math.exp(l0+i*dl), b=Math.exp(l0+(i+1)*dl), tt=0.5*(a+b), dt=b-a, gg=0;
+    for(j=0;j<mDep;j++){ gg+=greenWeight(r0*r0+4*ALPHA*(tt-depT[j])); }
+    gg/=mDep;
+    pts.push({dt:dt,g:gg});
+  }
+  pts.nPulse=nP; // first nP points lie within the pulse; the rest are the cooling tail
+  return pts;
+}
+function applyKernel(kernel,Ep){
+  var om=0, omDuring=0, Tmax=0;
+  for(var i=0;i<kernel.length;i++){
+    var p=kernel[i];
+    var dT=Ep*p.g/RHOC_HAIR;
+    if(dT>Tmax) Tmax=dT;
+    var d=A_ARR*Math.exp(-EA/(RGAS*(310.15+dT)))*p.dt;
+    om+=d;
+    if(i<kernel.nPulse) omDuring+=d;
+  }
+  return {om:Math.max(om,1e-12), omDuring:omDuring, omRaw:om, T:37+Tmax};
+}
+var kernCache={};
+function getKernel(r0,r,tau,coarse){
+  var key=(coarse?1:0)+"|"+r0.toFixed(6)+"|"+r.toFixed(6)+"|"+tau.toFixed(4);
+  var k=kernCache[key];
+  if(!k){ k=buildKernel(r0,r,tau,coarse); kernCache[key]=k; }
+  return k;
+}
+
+function thermo(sp,S,F,coarse){
+  var rb = S.dsh/2 + (S.off||BULGE_OFF);
+  var kernB = getKernel(S.dsh/2, rb, S.tau, coarse);
+  var B = applyKernel(kernB, F*sp.EshPerF);
+
+  var tShell = sp.rMatrix - sp.rPapilla;
+  var r0m = tShell/2;
+  var rs  = (sp.rMatrix+sp.rPapilla)/2;
+  var kernP = getKernel(r0m, rs, S.tau, coarse);
+  var P = applyKernel(kernP, F*sp.EmxPerF);
+
+  var dEpi = Math.sqrt(D_EPI*D_EPI + 16*ALPHA*(S.tau/1000));
+  var Tepi = S.T0 + (F*sp.epiAbs)/(RHOC_SKIN*dEpi);
+  return {Tb:B.T, omega:B.om, Tp:P.T, omegaP:P.om, Tepi:Tepi,
+          afterB: B.omRaw>0 ? 1-B.omDuring/B.omRaw : NaN,
+          afterP: P.omRaw>0 ? 1-P.omDuring/P.omRaw : NaN};
+}
+
+// ---- three characteristic times (24 Sep 2026 analysis) ----
+// tau_p (operator's control), tau_r (target property), and denaturation
+// time (an outcome). Shaft TRT for a cylinder: tau_r = d^2/(16*kappa).
+// It matters only through x = tau_p/tau_r, which sets how much of the
+// fluence ends up as peak temperature, and where the damage accumulates:
+// the during/after-pulse split is governed by x (crossover near x~1.3),
+// not by peak temperature.
+function shaftTRTms(S){ return (S.dsh*S.dsh)/(16*ALPHA)*1000; }
+
+// ---- fluence at which BOTH compartments reach Kill (Omega>=4.6) ----
+// Pulse duration is secondary to fluence but must be compensated: near
+// threshold an uncompensated pulse change can turn Kill into Stun. The
+// teaching rule is 15-25% headroom above this value (more for fine hair).
+function killFluence(sp,S){
+  function ok(F){ var r=thermo(sp,S,F,false); return r.omega>=OMEGA_TOTAL && r.omegaP>=OMEGA_TOTAL; }
+  var lo=0, hi=1;
+  while(!ok(hi)){ lo=hi; hi*=2; if(hi>4096) return Infinity; }
+  for(var i=0;i<40;i++){ var m=0.5*(lo+hi); if(ok(m)) hi=m; else lo=m; }
+  return hi;
+}
+var HEADROOM_MIN=0.15, HEADROOM_MAX=0.25;
+
+// ---- diode output-power ceiling (ported from fluence_recommender, 14 Sep 2026) ----
+// Diode handpieces are specified by maximum optical output power, so the
+// deliverable fluence in one pulse is F_max = (P / spot area) x tau -- linear
+// in pulse duration. Diode wavelengths only; ruby/alex/Nd:YAG/IPL are not
+// rated this way. Assumes full rated power at any pulse duration (optimistic
+// upper bound: real systems may derate at short pulses). Single pulse only.
+var DIODE_WL_IDS = {"810":true, "940":true, "1060":true, "tri":true};
+function isDiode(wlId){ return !!DIODE_WL_IDS[wlId]; }
+function diodePowerCeiling(powerW, spotDiamCm, tauMs){
+  var areaCm2 = Math.PI*Math.pow(spotDiamCm/2, 2);
+  return (powerW/areaCm2)*(tauMs/1000);
+}
+// shortest pulse (ms) at which a given fluence is deliverable at this power/spot
+function diodeMinPulseMs(powerW, spotDiamCm, F){
+  var areaCm2 = Math.PI*Math.pow(spotDiamCm/2, 2);
+  return F*areaCm2/powerW*1000;
+}
+
+var OMEGA_SIG=1e-2, OMEGA_IRREV=1, OMEGA_TOTAL=4.6;
+function outcome(r){
+  var bT=r.omega>=OMEGA_TOTAL, pT=r.omegaP>=OMEGA_TOTAL;
+  if(bT&&pT) return {k:"perm", label:"Permanent (both bulge & DP denatured)"};
+  if(pT)     return {k:"temp", label:"Temporary shedding \u2014 DP denatured, bulge intact (likely regrowth from stem cells)"};
+  if(bT)     return {k:"mini", label:"Bulge only \u2014 miniaturisation likely, DP survives"};
+  if(r.omega>=OMEGA_IRREV||r.omegaP>=OMEGA_IRREV) return {k:"onset", label:"Onset of irreversible denaturation (incomplete)"};
+  if(r.omega>=OMEGA_SIG||r.omegaP>=OMEGA_SIG) return {k:"cat", label:"Sub-threshold \u2014 catagen induction only, regrowth expected"};
+  return {k:"none", label:"No significant thermal effect"};
+}
+
+// Lay-friendly 3-tier vocabulary, replacing raw Omega values in both UIs.
+// Null = no significant effect. Stun = some thermal damage, short of the kill
+// threshold -- regrowth expected. Kill = Omega>=4.6, the "near-total" (99%
+// cell death) standard -- that compartment is destroyed.
+function tierFor(omega){
+  if(omega>=OMEGA_TOTAL) return {id:"kill", label:"Kill"};
+  if(omega>=OMEGA_SIG)   return {id:"stun", label:"Stun"};
+  return {id:"null", label:"Null"};
+}
+// Overall result from the two compartment tiers: Kill only when BOTH
+// compartments are killed (that's what "permanent" requires); Null only when
+// NEITHER shows any effect; anything else is Stun (some damage somewhere,
+// short of a permanent result -- regrowth likely).
+function overallTier(bulgeTier, dpTier){
+  if(bulgeTier.id==="kill" && dpTier.id==="kill") return {id:"kill", label:"Kill"};
+  if(bulgeTier.id==="null" && dpTier.id==="null") return {id:"null", label:"Null"};
+  return {id:"stun", label:"Stun"};
+}
+function tierDetail(bulgeTier,dpTier){
+  var b=bulgeTier.id, d=dpTier.id;
+  if(b==="kill"&&d==="kill") return "Permanent \u2014 both the bulge and dermal papilla are destroyed; no source left to regrow the hair.";
+  if(d==="kill") return "Temporary shedding \u2014 the dermal papilla is destroyed but the bulge survives; regrowth from surviving bulge stem cells is likely.";
+  if(b==="kill") return "Miniaturisation likely \u2014 the bulge is destroyed but the dermal papilla survives.";
+  if(b==="null"&&d==="null") return "No significant thermal effect.";
+  return "Stunned \u2014 partial thermal damage, short of the kill threshold in both compartments; regrowth is likely.";
+}
+
+// ============================================================================
+// lightweight canvas chart helper + sweep functions -- shared UI utility so
+// both pages can reproduce the original hrcfull tool's graphical outputs
+// (Omega vs fluence / pulse width / depth, population dose-response) without
+// pulling in a charting library. Pure vanilla <canvas> 2D, Squarespace-safe.
+// ============================================================================
+function niceTicks(min,max,count){
+  var range=max-min; if(range<=0) return [min];
+  var rawStep=range/count;
+  var mag=Math.pow(10,Math.floor(Math.log10(rawStep)));
+  var norm=rawStep/mag, step;
+  if(norm>=7.5) step=10*mag; else if(norm>=3.5) step=5*mag; else if(norm>=1.5) step=2*mag; else step=mag;
+  var start=Math.ceil(min/step)*step;
+  var ticks=[];
+  for(var v=start; v<=max+step*1e-6; v+=step) ticks.push(Math.round(v/step)*step);
+  return ticks;
+}
+function logTicks(min,max){
+  var lo=Math.floor(Math.log10(min)), hi=Math.ceil(Math.log10(max));
+  var step=(hi-lo)>8?2:1, ticks=[];
+  for(var e=lo;e<=hi;e+=step) ticks.push(Math.pow(10,e));
+  return ticks;
+}
+function fmtPow10(v){ var e=Math.round(Math.log10(v)); return "1e"+(e>=0?"+":"")+e; }
+function chartX(v,cfg,x0,x1){
+  var t=cfg.xLog ? (Math.log10(Math.max(v,1e-30))-Math.log10(cfg.xMin))/(Math.log10(cfg.xMax)-Math.log10(cfg.xMin))
+                 : (v-cfg.xMin)/(cfg.xMax-cfg.xMin);
+  return x0+t*(x1-x0);
+}
+function chartY(v,cfg,y0,y1){
+  var t=cfg.yLog ? (Math.log10(Math.max(v,1e-30))-Math.log10(cfg.yMin))/(Math.log10(cfg.yMax)-Math.log10(cfg.yMin))
+                 : (v-cfg.yMin)/(cfg.yMax-cfg.yMin);
+  return y0+t*(y1-y0);
+}
+function drawChart(canvas,cfg){
+  var dpr=window.devicePixelRatio||1;
+  var W=canvas.clientWidth||canvas.width||300, H=canvas.clientHeight||canvas.height||200;
+  canvas.width=Math.round(W*dpr); canvas.height=Math.round(H*dpr);
+  var ctx=canvas.getContext("2d");
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,W,H);
+  var padL=50,padR=12,padT=10,padB=28;
+  var x0=padL,x1=W-padR,y0=H-padB,y1=padT;
+  var gridColor="rgba(154,163,175,.15)", textColor="#9aa3af", axisColor="#3a4150";
+  ctx.font="10.5px -apple-system,Segoe UI,Roboto,sans-serif";
+  var yTicks = cfg.yLog? logTicks(cfg.yMin,cfg.yMax) : niceTicks(cfg.yMin,cfg.yMax,5);
+  yTicks.forEach(function(t){
+    if(t<cfg.yMin-1e-12||t>cfg.yMax+1e-12) return;
+    var py=chartY(t,cfg,y0,y1);
+    ctx.strokeStyle=gridColor; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(x0,py); ctx.lineTo(x1,py); ctx.stroke();
+    ctx.fillStyle=textColor; ctx.textAlign="right"; ctx.textBaseline="middle";
+    ctx.fillText(cfg.yFmt?cfg.yFmt(t):String(t), x0-6, py);
+  });
+  var xTicks = cfg.xLog? logTicks(cfg.xMin,cfg.xMax) : niceTicks(cfg.xMin,cfg.xMax,6);
+  xTicks.forEach(function(t){
+    if(t<cfg.xMin-1e-9||t>cfg.xMax+1e-9) return;
+    var px=chartX(t,cfg,x0,x1);
+    ctx.fillStyle=textColor; ctx.textAlign="center"; ctx.textBaseline="top";
+    ctx.fillText(cfg.xFmt?cfg.xFmt(t):String(t), px, y0+6);
+  });
+  ctx.strokeStyle=axisColor; ctx.lineWidth=1;
+  ctx.strokeRect(x0,y1,x1-x0,y0-y1);
+  (cfg.bands||[]).forEach(function(b){
+    var pxA=chartX(Math.max(b.x0,cfg.xMin),cfg,x0,x1), pxB=chartX(Math.min(b.x1,cfg.xMax),cfg,x0,x1);
+    ctx.fillStyle=b.color||"rgba(79,179,255,.08)";
+    ctx.fillRect(pxA,y1,pxB-pxA,y0-y1);
+  });
+  (cfg.hLines||[]).forEach(function(hl){
+    if(hl.y<cfg.yMin||hl.y>cfg.yMax) return;
+    var py=chartY(hl.y,cfg,y0,y1);
+    ctx.strokeStyle=hl.color; ctx.setLineDash(hl.dash||[4,3]); ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(x0,py); ctx.lineTo(x1,py); ctx.stroke();
+    ctx.setLineDash([]);
+    if(hl.label){ ctx.fillStyle=hl.color; ctx.textAlign="left"; ctx.textBaseline="bottom"; ctx.fillText(hl.label, x0+4, py-2); }
+  });
+  (cfg.vLines||[]).forEach(function(vl){
+    if(vl.x<cfg.xMin||vl.x>cfg.xMax) return;
+    var px=chartX(vl.x,cfg,x0,x1);
+    ctx.strokeStyle=vl.color; ctx.setLineDash(vl.dash||[5,3]); ctx.lineWidth=1.3;
+    ctx.beginPath(); ctx.moveTo(px,y0); ctx.lineTo(px,y1); ctx.stroke();
+    ctx.setLineDash([]);
+    if(vl.label){ ctx.fillStyle=vl.color; ctx.textAlign="center"; ctx.textBaseline="bottom"; ctx.fillText(vl.label, px, y1+12); }
+  });
+  (cfg.series||[]).forEach(function(s){
+    ctx.strokeStyle=s.color; ctx.lineWidth=s.width||2;
+    ctx.setLineDash(s.dash||[]);
+    ctx.beginPath();
+    var started=false;
+    s.points.forEach(function(p){
+      if(p.y==null||isNaN(p.y)) { started=false; return; }
+      var yv=Math.min(Math.max(p.y,cfg.yMin),cfg.yMax);
+      var px=chartX(p.x,cfg,x0,x1), py=chartY(yv,cfg,y0,y1);
+      if(!started){ ctx.moveTo(px,py); started=true; } else ctx.lineTo(px,py);
+    });
+    ctx.stroke();
+    ctx.setLineDash([]);
+  });
+  ctx.fillStyle=textColor; ctx.font="10.5px -apple-system,Segoe UI,Roboto,sans-serif";
+  if(cfg.xLabel){ ctx.textAlign="center"; ctx.textBaseline="alphabetic"; ctx.fillText(cfg.xLabel,(x0+x1)/2,H-3); }
+  if(cfg.yLabel){
+    ctx.save(); ctx.translate(11,(y0+y1)/2); ctx.rotate(-Math.PI/2);
+    ctx.textAlign="center"; ctx.textBaseline="alphabetic"; ctx.fillText(cfg.yLabel,0,0);
+    ctx.restore();
+  }
+}
+// ==== END SHARED ENGINE ====
+
+// ---- sweep helpers for chart data (reuse specific()/thermo(); coarse kernel
+//      for speed, since these drive chart shape, not the headline numbers) ----
+function cloneState(S){ var S2={}; for(var k in S) S2[k]=S[k]; return S2; }
+function sweepFluence(w,S,Fmax,n){
+  var sp=specific(w,S), pts=[];
+  for(var i=0;i<=n;i++){
+    var F=Fmax*i/n;
+    var r=thermo(sp,S,F,true);
+    pts.push({F:F, omega:r.omega, omegaP:r.omegaP, Tepi:r.Tepi});
+  }
+  return pts;
+}
+function sweepPulse(w,S,tauMin,tauMax,n){
+  var pts=[];
+  for(var i=0;i<=n;i++){
+    var lt=Math.log10(tauMin)+(Math.log10(tauMax)-Math.log10(tauMin))*i/n;
+    var tau=Math.pow(10,lt);
+    var S2=cloneState(S); S2.tau=tau;
+    var Fp = (S2.Fset!=null) ? S2.Fset : S2.F;
+    if(S2.powerW) Fp=Math.min(Fp, diodePowerCeiling(S2.powerW,S2.D,tau));
+    var sp=specific(w,S2);
+    var r=thermo(sp,S2,Fp,true);
+    pts.push({tau:tau, omega:r.omega, omegaP:r.omegaP});
+  }
+  return pts;
+}
+function sweepDepth(w,S,zMinCm,zMaxCm,n){
+  var pts=[];
+  for(var i=0;i<=n;i++){
+    var z=zMinCm+(zMaxCm-zMinCm)*i/n;
+    var S2=cloneState(S); S2.zb=z;
+    var sp=specific(w,S2);
+    var r=thermo(sp,S2,S2.F,true);
+    pts.push({z:z, omega:r.omega, omegaP:r.omegaP});
+  }
+  return pts;
+}
+function epiCeilingFluence(sp,S,capC){
+  var dEpi=Math.sqrt(D_EPI*D_EPI+16*ALPHA*(S.tau/1000));
+  if(sp.epiAbs<=0) return Infinity;
+  return (capC - S.T0)*RHOC_SKIN*dEpi/sp.epiAbs;
+}
+
+// Shaft-thickness presets -- the three standard categories most devices offer,
+// rather than a raw micron slider (ASSUMPTION -- adjust these anchor values
+// if your devices/clients skew differently).
+var SHAFT_PRESETS=[
+  {id:"fine",   name:"Fine",   um:50},
+  {id:"medium", name:"Medium", um:90},
+  {id:"thick",  name:"Thick",  um:130}
+];
+
+// Body-site -> that site's own developmental midpoint z50 (mm) -- the depth
+// at which follicles at that site reach the halfway point of their own
+// melanisation/growth trajectory. Leg is the reference site (z50=3.5mm,
+// matching v15/hrcfull's own default exactly, per Mike's decision). Other
+// sites' z50 are this rebuild's own placeholder estimates -- thinner facial
+// dermis and smaller terminal follicles give a shallower midpoint at
+// lip/chin; thicker or more androgen-driven terminal-hair sites give a
+// deeper one -- pending Mike's clinical confirmation (single lookup table,
+// easy to correct).
+// Depth range is [z50, 1.3x z50] for every site: treatment specifically
+// targets hairs that have already reached (or passed) their own developmental
+// midpoint -- i.e. mid-to-late, pigmented anagen -- rather than earlier-stage
+// follicles that are due to be caught in a later session anyway. Sub-midpoint
+// depths are deliberately excluded from the "must treat" population, since
+// the model's own steep depth-coupling means they need disproportionate
+// fluence to reach permanent damage regardless of site.
+// Hair-cycle durations (weeks) per site, from Richards & Merhag as tabulated
+// in DLT-MOD-FOLLICLE v3.0 -- used only by the retreatment-interval feature
+// below, independent of the depth/fluence model above. "Back" has no
+// established phase-duration data and is left uncovered (cycle:null).
+var BODY_SITES=[
+  {id:"lip",   name:"Upper lip",  z50:2.2, cycle:{anagen:16, catagen:2, telogen:6}},
+  {id:"chin",  name:"Chin",       z50:2.6, cycle:{anagen:52, catagen:2, telogen:34, note:"Androgen-driven with continuous recruitment \u2014 this model's fixed-cycle assumption fits beard/chin hair poorly; treat the figures below as indicative only."}},
+  {id:"axilla",name:"Under arms", z50:3.2, cycle:{anagen:16, catagen:2, telogen:8}},
+  {id:"arm",   name:"Arm",        z50:3.0, cycle:{anagen:14, catagen:2, telogen:18}},
+  {id:"back",  name:"Back",       z50:4.0, cycle:null},
+  {id:"bikini",name:"Bikini",     z50:3.3, cycle:{anagen:26, catagen:2, telogen:12}},
+  {id:"leg",   name:"Legs",       z50:3.5, cycle:{anagen:16, catagen:2, telogen:28}}
+];
+BODY_SITES.forEach(function(s){ s.zMin=s.z50; s.zMax=s.z50*1.3; });
+
+var DEVICE_MIN_F = 1;      // assumed, not shown to the user
+var EPI_CAUTION_C = 45;    // fixed, not shown to the user
+var TARGET_FRAC = 0.85;    // fixed internal target coverage of the site's depth range
+var ASSUMED_COOLING_C = 10; // skin surface temp after ice-pack cooling, not shown as a slider --
+                            // instead the user is told how long to ice, per skin tone, below.
+
+// Ice-pack cooling time by skin tone (Mike's rule): 30s for tone I, +15s per
+// tone above -- so I=30, II=45, III=60, IV=75, V=90, VI=105 seconds.
+var FST_ORDER=["I","II","III","IV","V","VI"];
+function coolingSecondsFor(fstKey){
+  var idx=FST_ORDER.indexOf(fstKey);
+  return 30 + Math.max(idx,0)*15;
+}
+
+// ---- PREVIEW BUILD: public version limited to ruby and the 810 nm diode.
+WL = WL.filter(function(w){ return w.id==="694" || w.id==="810" || w.id==="tri"; });
+
+// ---------------- UI wiring ----------------
+var wlSel=document.getElementById("wl"), fstSel=document.getElementById("fst"), shadeSel=document.getElementById("shade");
+var shaftSel=document.getElementById("shaft"), siteSel=document.getElementById("site");
+WL.forEach(function(w){ var o=document.createElement("option"); o.value=w.id; o.textContent=w.name; wlSel.appendChild(o); });
+wlSel.value="810";
+FST_ORDER.forEach(function(k){ var o=document.createElement("option"); o.value=k; o.textContent="Skin tone "+FST_LABELS[k]; fstSel.appendChild(o); });
+fstSel.value="II";
+HAIR_SHADES.forEach(function(s){ var o=document.createElement("option"); o.value=s.id; o.textContent=s.name; shadeSel.appendChild(o); });
+shadeSel.value="black";
+SHAFT_PRESETS.forEach(function(s){ var o=document.createElement("option"); o.value=s.id; o.textContent=s.name+" ("+s.um+" \u00B5m)"; shaftSel.appendChild(o); });
+shaftSel.value="thick";
+BODY_SITES.forEach(function(s){ var o=document.createElement("option"); o.value=s.id; o.textContent=s.name; siteSel.appendChild(o); });
+siteSel.value="axilla";
+
+// ---------------- Retreatment interval (DLT-MOD-FOLLICLE v3.0) ----------------
+// Closed-form, per-site rule (not a per-treatment simulation): the recommended
+// interval and expected course length depend only on the site's own hair-cycle
+// timing (anagen/catagen/telogen durations above), so unlike the fluence range
+// this is NOT tied to a fixed device/fluence reference scenario -- it's live
+// for whichever site is selected.
+//   Recommended interval = max(4, round(0.6 x anagen))  -- long enough to
+//     minimise appointments, short enough to stay clear of the anagen ceiling
+//     (an interval longer than anagen lets a follicle enter AND leave anagen
+//     between sessions, so it gets missed entirely).
+//   Practical window       = [max(4, round(0.45 x anagen)), max(5, round(0.75 x anagen))]
+//     -- elapsed time to clearance is nearly flat across this window; only
+//     the number of sessions changes.
+//   Expected course length = telogen + 5 weeks -- clearance time tracks the
+//     telogen duration (plus a few weeks), roughly independent of the
+//     interval chosen within the practical window.
+// "Which treatment number is this?" doesn't change the recommended interval
+// (it's constant per site) -- it's used only to frame progress through a
+// typical course, per Mike's request.
+var txNoSel=document.getElementById("txNo");
+for(var tn_=1; tn_<=14; tn_++){
+  var otn=document.createElement("option"); otn.value=tn_; otn.textContent="Treatment "+tn_; txNoSel.appendChild(otn);
+}
+txNoSel.value="1";
+
+function renderInterval(site){
+  var intervalOut=document.getElementById("intervalOut");
+  var intervalNote=document.getElementById("intervalNote");
+  var cyc=site.cycle;
+
+  if(!cyc){
+    intervalOut.innerHTML='<div class="rangebox"><div class="lbl">No established hair-cycle timing for '+site.name.toLowerCase()+' yet \u2014 interval guidance isn\'t available for this site.</div></div>';
+    intervalNote.innerHTML="";
+    return;
+  }
+
+  var rec=Math.max(4, Math.round(0.6*cyc.anagen));
+  var winLo=Math.max(4, Math.round(0.45*cyc.anagen));
+  var winHi=Math.max(5, Math.round(0.75*cyc.anagen));
+  var expectedWeeks=cyc.telogen+5;
+
+  var N=+txNoSel.value;
+  var elapsedSoFar=(N-1)*rec;
+  var progressPct=Math.max(0, Math.min(100, expectedWeeks>0 ? elapsedSoFar/expectedWeeks*100 : 0));
+
+  intervalOut.innerHTML='<div class="rangebox"><div class="big">'+rec+' weeks</div>'+
+    '<div class="lbl">Recommended interval before treatment '+(N+1)+' \u2014 anagen duration for this site is '+cyc.anagen+' weeks</div></div>'+
+    '<div class="epistats"><span>Practical window: <b>'+winLo+'\u2013'+winHi+' weeks</b></span>'+
+    '<span style="margin-left:18px;">Expected course length: <b>~'+expectedWeeks+' weeks</b></span>'+
+    '<span style="margin-left:18px;">Elapsed so far (est.): <b>~'+elapsedSoFar+' weeks (~'+progressPct.toFixed(0)+'% of typical course)</b></span></div>';
+
+  intervalNote.innerHTML='Derived from this site\'s own hair-cycle timing (anagen '+cyc.anagen+' / catagen '+cyc.catagen+' / telogen '+cyc.telogen+' weeks, Richards & Merhag), not the device/fluence settings above \u2014 the interval only depends on how long a follicle stays receptive (anagen) and how long full clearance takes to show (telogen). Elapsed time is nearly flat across the practical window; a shorter interval mainly means more appointments, not faster clearance. Session count needed to reach a specific clearance target isn\'t modelled here yet.'+(cyc.note?(' '+cyc.note):'');
+}
+
+var BULGE_TO_DP_RATIO = 0.13/0.35; // preserves hrcfull's default anatomical proportion
+
+function fmtTau(p){ var t=tauVal(p); return (t<10? t.toFixed(1): Math.round(t))+" ms"; }
+
+// Effective spot "diameter" for the depth fall-off. Lasers: the round spot.
+// IPL: rectangular crystal; light escapes most at the short edges, so the
+// shorter side sets the fall-off (24 Oct 2026; same rule as the pulse-train tool).
+function spotDiamCm(){
+  var w=WL.find(function(x){return x.id===wlSel.value;});
+  if(w && w.type==="band") return Math.min(+document.getElementById("iplW").value, +document.getElementById("iplL").value)/10;
+  if(w && isDiode(w.id)) return Math.min(+document.getElementById("dW").value, +document.getElementById("dL").value)/10;
+  return (+document.getElementById("spot").value)/10;
+}
+// spot area (cm2) -- rectangle for diode/IPL, circle otherwise (24 Oct 2026)
+function spotAreaCm2(){
+  var w=WL.find(function(x){return x.id===wlSel.value;});
+  if(w && w.type==="band") return (+document.getElementById("iplW").value)*(+document.getElementById("iplL").value)/100;
+  if(w && isDiode(w.id)) return (+document.getElementById("dW").value)*(+document.getElementById("dL").value)/100;
+  var d=(+document.getElementById("spot").value)/10; return Math.PI*d*d/4;
+}
+function spotText(){
+  var w=WL.find(function(x){return x.id===wlSel.value;});
+  if(w && isDiode(w.id)) return (+document.getElementById("dW").value)+" \u00D7 "+(+document.getElementById("dL").value)+" mm";
+  return (+document.getElementById("spot").value).toFixed(1)+" mm";
+}
+function baseState(){
+  var shade=HAIR_SHADES.find(function(s){return s.id===shadeSel.value;});
+  var shaft=SHAFT_PRESETS.find(function(s){return s.id===shaftSel.value;});
+  var site=BODY_SITES.find(function(s){return s.id===siteSel.value;});
+  return {
+    tau: tauVal(+document.getElementById("tau").value),
+    D: spotDiamCm(),
+    T0: ASSUMED_COOLING_C,
+    dsh: shaft.um*1e-4,
+    fmel: FMEL[fstSel.value],
+    shadeMult: shade.mult,
+    z50Site: site.z50,
+    autoPW: autoPulseW()   // W for fixed-power diodes (pulse width follows fluence), else 0
+  };
+}
+// ---- fixed-power diodes (24 Oct 2026, Mike: on most commercial diodes the user
+// sets fluence and the pulse width follows): tau = F x spot area / power.
+// The engine is unchanged; tau is just set per fluence before each solve.
+function autoPulseW(){
+  if(!isDiode(wlSel.value) || document.getElementById("pwMode").value!=="auto") return 0;
+  return +document.getElementById("diodePower").value;
+}
+function tauFor(S,F){ return S.autoPW ? Math.max(0.1, F*spotAreaCm2()/S.autoPW*1000) : S.tau; }
+function fmtMsVal(t){ return (t<10? t.toFixed(1): Math.round(t))+" ms"; }
+
+function outcomeAt(F, S, zbMm){
+  var zMm = zbMm*BULGE_TO_DP_RATIO;
+  var S2 = Object.assign({}, S, {z: zMm/10, zb: zbMm/10, F: F, tau: tauFor(S,F)});
+  var w=WL.find(function(x){return x.id===wlSel.value;});
+  var sp=specific(w,S2);
+  var r=thermo(sp,S2,F,false);
+  return {r:r, oc:outcome(r)};
+}
+
+function fractionPerm(F, S, depths){
+  var hit=0;
+  for(var i=0;i<depths.length;i++){
+    var res=outcomeAt(F,S,depths[i]);
+    if(res.oc.k==="perm") hit++;
+  }
+  return hit/depths.length;
+}
+
+function findMinF(S, depths, targetFrac, loF, hiF){
+  // expand hi if needed
+  var hi=hiF;
+  for(var e=0;e<8;e++){
+    if(fractionPerm(hi,S,depths)>=targetFrac) break;
+    hi*=1.6;
+  }
+  var lo=loF;
+  for(var i=0;i<50;i++){
+    var mid=(lo+hi)/2;
+    if(fractionPerm(mid,S,depths)>=targetFrac) hi=mid; else lo=mid;
+  }
+  return hi;
+}
+
+function epiTempAt(S,F){
+  var w=WL.find(function(x){return x.id===wlSel.value;});
+  var S2=Object.assign({}, S, {z:0.13, zb:0.35, F:F, tau: tauFor(S,F)});
+  var sp=specific(w,S2);
+  return thermo(sp,S2,F,false).Tepi;
+}
+
+function findEpiCeiling(S, epiLimit, loF, hiF){
+  if(epiTempAt(S,hiF)<=epiLimit) return hiF;
+  if(epiTempAt(S,loF)>=epiLimit) return loF;
+  var lo=loF, hi=hiF;
+  for(var i=0;i<50;i++){
+    var mid=(lo+hi)/2;
+    if(epiTempAt(S,mid)<epiLimit) lo=mid; else hi=mid;
+  }
+  return lo;
+}
+
+function popFractionsAt(F,S,depths){
+  var kill=0, nul=0;
+  for(var i=0;i<depths.length;i++){
+    var res=outcomeAt(F,S,depths[i]);
+    var bT=tierFor(res.r.omega), dT=tierFor(res.r.omegaP);
+    var ov=overallTier(bT,dT);
+    if(ov.id==="kill") kill++; else if(ov.id==="null") nul++;
+  }
+  var n=depths.length, killPct=kill/n*100, nulPct=nul/n*100;
+  return {kill:killPct, "null":nulPct, stun:100-killPct-nulPct};
+}
+
+function render(){
+  document.getElementById("Fmax_v").textContent=(+document.getElementById("Fmax").value).toFixed(0)+" J/cm\u00B2";
+  document.getElementById("tau_v").textContent=fmtTau(+document.getElementById("tau").value);
+  document.getElementById("spot_v").textContent=(+document.getElementById("spot").value).toFixed(1)+" mm";
+  document.getElementById("iplW_v").textContent=(+document.getElementById("iplW").value)+" mm";
+  document.getElementById("iplL_v").textContent=(+document.getElementById("iplL").value)+" mm";
+  var bandSel=WL.find(function(x){return x.id===wlSel.value;}).type==="band", diodeSel=isDiode(wlSel.value);
+  document.getElementById("dW_v").textContent=(+document.getElementById("dW").value)+" mm";
+  document.getElementById("dL_v").textContent=(+document.getElementById("dL").value)+" mm";
+  document.getElementById("dWRow").style.display=diodeSel?"flex":"none";
+  document.getElementById("dLRow").style.display=diodeSel?"flex":"none";
+  document.getElementById("spotRow").style.display=(bandSel||diodeSel)?"none":"flex";
+  document.getElementById("iplWRow").style.display=bandSel?"flex":"none";
+  document.getElementById("iplLRow").style.display=bandSel?"flex":"none";
+  document.getElementById("diodePower_v").textContent=(+document.getElementById("diodePower").value).toFixed(0)+" W";
+
+  var triW=WL.find(function(x){return x.id==="tri";}), triSel=wlSel.value==="tri";
+  ["755","810","1064"].forEach(function(l,i){ triW.mix[i].wt=Math.max(0,+document.getElementById("tri"+l).value||0); });
+  if(triW.mix.every(function(m){return m.wt===0;})) triW.mix.forEach(function(m){ m.wt=1; });
+  document.getElementById("triRow").style.display=triSel?"flex":"none";
+  document.getElementById("triNote").style.display=triSel?"block":"none";
+  if(triSel){ var tt=triW.mix.reduce(function(a,m){return a+m.wt;},0);
+    document.getElementById("triNote").textContent="Share of output: "+triW.mix.map(function(m){return m.l+" nm "+Math.round(100*m.wt/tt)+"%";}).join(", ")+
+      ". Default from spectrophotometer measurements (755 and 810 about equal, 1064 about 30% of either). Each line is modelled at its own share of the displayed fluence: 755 nm heats the follicle more per J/cm² than 810 nm, which roughly makes up for the weak 1064 nm line, but it is also harder on darker skin."; }
+
+  var diodeSelected=isDiode(wlSel.value);
+  document.getElementById("diodePowerRow").style.display=diodeSelected?"flex":"none";
+  document.getElementById("diodePowerNote").style.display=diodeSelected?"block":"none";
+  var autoPWmode = diodeSelected && document.getElementById("pwMode").value==="auto";
+  document.getElementById("pwModeRow").style.display=diodeSelected?"flex":"none";
+  document.getElementById("tauRow").style.display=autoPWmode?"none":"flex";
+
+  var coolSecs=coolingSecondsFor(fstSel.value);
+  document.getElementById("coolNote").textContent=
+    "Apply ice packs to the treatment area for at least "+coolSecs+" seconds prior to treatment (skin tone "+fstSel.value+"), and again for at least "+Math.max(60,coolSecs)+" seconds straight after it. Don't rely on the handpiece tip to cool the skin: tips warm up quickly with repeated shots.";
+
+  // ---- IPL console calibration (24 Oct 2026): physics runs on DELIVERED fluence at
+  // the skin; every fluence shown is a CONSOLE setting (delivered / fDel). Lasers: fDel=1.
+  var wSel=WL.find(function(x){return x.id===wlSel.value;});
+  var isIPL=wSel.type==="band";
+  var calMode=document.getElementById("iplCal").value;
+  var lampFrac=isIPL?lampFraction(wSel.lo):1;
+  var fDel=1;
+  if(isIPL){
+    if(calMode==="lamp") fDel=lampFrac;
+    else if(calMode==="custom") fDel=(+document.getElementById("iplThru").value)/100;
+  }
+  document.getElementById("iplCalRow").style.display=isIPL?"flex":"none";
+  document.getElementById("iplThruRow").style.display=(isIPL&&calMode==="custom")?"flex":"none";
+  document.getElementById("iplThru_v").textContent=(+document.getElementById("iplThru").value)+"%";
+  var calNote=document.getElementById("iplCalNote");
+  calNote.style.display=isIPL?"block":"none";
+  if(isIPL){
+    var pct=Math.round(lampFrac*100), filt=wSel.lo+" nm";
+    calNote.innerHTML = calMode==="filtered" ? "Fluences below are console settings and equal the fluence at the skin."
+      : calMode==="lamp" ? "About "+pct+"% of the lamp output passes the "+filt+" filter, so console settings below are higher than the fluence at the skin (shown in brackets). This is an upper estimate of filter throughput: if in doubt, start lower and use a test patch."
+      : calMode==="unsure" ? "<b style=\"color:var(--warn)\">Treated as \"after the filter\".</b> If your console actually reports total lamp output, these settings will under-treat (they will not over-treat). Check the device manual or ask the manufacturer."
+      : "Console settings below are divided by "+Math.round(fDel*100)+"% to give the fluence at the skin (in brackets).";
+  }
+  function cF(d){ return d/fDel; }                          // delivered -> console
+  function fmtF(d){ return cF(d).toFixed(1)+" J/cm\u00B2"+(fDel<0.999?" ("+d.toFixed(1)+" at skin)":""); }
+  function fmtR(a,b){ return cF(a).toFixed(1)+"\u2013"+cF(b).toFixed(1)+" J/cm\u00B2"+(fDel<0.999?" ("+a.toFixed(1)+"\u2013"+b.toFixed(1)+" at skin)":""); }
+
+  var Fmin=DEVICE_MIN_F, Fmax=+document.getElementById("Fmax").value*fDel;   // console max -> delivered
+  var FmaxConsole=Fmax/fDel;
+  var epiLim=EPI_CAUTION_C;
+  var site=BODY_SITES.find(function(s){return s.id===siteSel.value;});
+  var zmin=site.zMin, zmax=site.zMax;
+  var S=baseState();
+
+  // Diode power-limited fluence ceiling (2026-09-14) -- see diodePowerCeiling()
+  // above for the physics. powerLimited tracks which cap actually binds, so
+  // the messaging below can point the user at the right knob to turn.
+  var diodePowerW=+document.getElementById("diodePower").value;
+  // rectangular diode spot: pass an effective power so the round-spot engine formula gives (P / w*l) * tau
+  var powerEff=diodePowerW*(Math.PI*S.D*S.D/4)/spotAreaCm2();
+  // fixed-power mode: the device lengthens the pulse to deliver the set fluence, so power never caps it
+  var powerCeiling=(diodeSelected&&!autoPWmode)?diodePowerCeiling(powerEff,S.D,S.tau):Infinity;
+  var effFmax=Math.min(Fmax,powerCeiling);
+  var powerLimited=diodeSelected && powerCeiling<Fmax;
+  if(diodeSelected && autoPWmode){
+    var irr=diodePowerW/spotAreaCm2();
+    document.getElementById("diodePowerNote").innerHTML='Pulse width follows the fluence: a '+diodePowerW.toFixed(0)+' W diode into a '+spotText()+' spot gives <b>'+(irr/1000).toFixed(2)+' J/cm\u00B2 per ms</b> ('+Math.round(irr)+' W/cm\u00B2), so e.g. 30 J/cm\u00B2 takes '+fmtMsVal(30/irr*1000)+'. The pulse widths below are what the device will use.<br><b>Does power matter?</b> Higher power mainly helps finer hair; for thick hair it mostly shortens the pulse.';
+  } else if(diodeSelected){
+    document.getElementById("diodePowerNote").innerHTML='At '+fmtTau(+document.getElementById("tau").value)+' into a '+spotText()+' spot, a '+diodePowerW.toFixed(0)+'W diode can deliver up to <b>'+powerCeiling.toFixed(1)+' J/cm\u00B2</b> \u2014 shorter pulses and larger spots both lower this ceiling.';
+  }
+
+
+  renderInterval(site);
+
+  var out=document.getElementById("rangeOut");
+  var flags=document.getElementById("flags");
+  var epiStatsEl=document.getElementById("epiStats");
+  var popTableEl=document.getElementById("popTable");
+
+  // Safety gate (Mike's rule): skin tone VI is not considered safe on any
+  // wavelength except Nd:YAG -- other sources carry an unacceptable risk of
+  // epidermal injury regardless of the estimated fluence/temperature, so the
+  // usual epidermal-caution-limit framing doesn't apply here; the tool just
+  // refuses the combination outright rather than quoting a number.
+  var UNSAFE_FST="VI", SAFE_WL_FOR_UNSAFE_FST="1064";
+  var safeWlAvailable=!!WL.find(function(w){return w.id===SAFE_WL_FOR_UNSAFE_FST;});
+  if(fstSel.value===UNSAFE_FST && wlSel.value!==SAFE_WL_FOR_UNSAFE_FST){
+    out.innerHTML='<div class="rangebox"><div class="big" style="color:var(--bad)">Not an appropriate device for this skin tone</div><div class="lbl">For skin tone VI, only Nd:YAG (1064 nm) is considered safe \u2014 other wavelengths carry an unacceptable risk of epidermal injury.'+(safeWlAvailable?'':' Nd:YAG isn\'t included in this preview.')+'</div></div>';
+    flags.innerHTML='<div class="flag bad">'+(safeWlAvailable?'Select the Nd:YAG (1064 nm) wavelength, or choose a different skin tone.':'Choose a different skin tone to continue with this preview. The full tool includes Nd:YAG for skin tone VI.')+'</div>';
+    epiStatsEl.innerHTML="";
+    popTableEl.innerHTML="";
+    document.getElementById("depth4Out").innerHTML="";
+    var canvas=document.getElementById("chartPop");
+    var cctx=canvas.getContext("2d");
+    var dpr=window.devicePixelRatio||1;
+    canvas.width=canvas.clientWidth*dpr; canvas.height=canvas.clientHeight*dpr;
+    cctx.setTransform(dpr,0,0,dpr,0,0);
+    cctx.clearRect(0,0,canvas.clientWidth,canvas.clientHeight);
+    cctx.fillStyle="#9aa3af"; cctx.font="13px -apple-system,Segoe UI,Roboto,sans-serif";
+    cctx.textAlign="center"; cctx.textBaseline="middle";
+    cctx.fillText("Not applicable \u2014 this device is not recommended for skin tone VI.", canvas.clientWidth/2, canvas.clientHeight/2);
+    return;
+  }
+
+  var depths=[];
+  var N=9;
+  for(var i=0;i<N;i++) depths.push(zmin + (zmax-zmin)*i/(N-1));
+
+  // Per-depth fluence needed for a full (100%) Kill at that depth alone --
+  // this is the same figure the table below shows per row. The headline
+  // range is now literally [min, max] of this list (Mike's request): the
+  // fluence needed to fully kill the easiest depth up to the fluence needed
+  // for the hardest depth, across the site's depth band -- rather than a
+  // population-target-coverage bisection.
+  var neededF=[];
+  for(i=0;i<depths.length;i++){
+    neededF.push(findMinF(S,[depths[i]],1,Math.max(0.1,Fmin*0.1),Math.max(Fmax,50)*3));
+  }
+  var rangeMin=Math.min.apply(null,neededF), rangeMax=Math.max.apply(null,neededF);
+  var epiCeil = findEpiCeiling(S, epiLim, Fmin, Math.max(Fmax*2,200));
+
+  // ---- working-fluence margin (25 Oct 2026, item 3): 15-25% above the Kill
+  // fluence, upper end for fine hair -- same rule as the calculator ----
+  var fineHair = shaftSel.value==="fine";
+  function workLine(Fk){
+    var lo=Fk*(1+HEADROOM_MIN), hi=Fk*(1+HEADROOM_MAX);
+    var txt='<b>Suggested working fluence: '+cF(lo).toFixed(1)+'\u2013'+cF(hi).toFixed(1)+' J/cm\u00B2</b>'+
+      (S.autoPW?' (pulse width '+fmtMsVal(tauFor(S,lo))+'\u2013'+fmtMsVal(tauFor(S,hi))+')':'')+
+      (fDel<0.999?' ('+lo.toFixed(1)+'\u2013'+hi.toFixed(1)+' at the skin)':'')+
+      ' \u2014 15\u201325% above the Kill fluence'+(fineHair?'; fine hair: aim for the upper end':'')+'.';
+    var warn=[];
+    if((fineHair?hi:lo)>effFmax) warn.push('above what this device can deliver');
+    if((fineHair?hi:lo)>epiCeil) warn.push('above the epidermal caution estimate');
+    return '<div class="lbl work" style="color:var(--text);margin-top:10px">'+txt+(warn.length?' <span style="color:var(--warn)">Note: '+warn.join(' and ')+'.</span>':'')+'</div>';
+  }
+  var flagHtml="";
+  if(rangeMin>effFmax){
+    var limitLabel=powerLimited
+      ? 'this '+diodePowerW.toFixed(0)+'W diode\'s power-limited ceiling at this pulse duration and spot size ('+powerCeiling.toFixed(1)+' J/cm\u00B2)'
+      : 'this device\'s max fluence ('+FmaxConsole.toFixed(0)+' J/cm\u00B2'+(fDel<0.999?', '+Fmax.toFixed(1)+' at skin':'')+')';
+    out.innerHTML='<div class="rangebox"><div class="big" style="color:var(--bad)">Not achievable</div><div class="lbl">'+(limitLabel.charAt(0).toUpperCase()+limitLabel.slice(1))+' is below the '+fmtR(rangeMin,rangeMax)+' needed to fully kill follicles across a typical '+site.name.toLowerCase()+' depth range at this pulse duration.</div></div>';
+    flagHtml='<div class="flag bad">'+(powerLimited
+      ? 'Try a longer pulse duration, a smaller spot size, or a higher-power device.'
+      : (S.autoPW ? 'At this power the device has to stretch the pulse so long that the hair loses its heat as fast as it gains it. A higher-power device (or a smaller spot) would deliver the same fluence in a shorter pulse.' : 'Try a longer wavelength, shorter pulse, or a higher-power device.'))+'</div>';
+  } else {
+    out.innerHTML='<div class="rangebox"><div class="big">'+cF(rangeMin).toFixed(1)+' \u2013 '+cF(rangeMax).toFixed(1)+' J/cm\u00B2</div>'+(S.autoPW?'<div class="lbl" style="color:var(--text)">Device pulse width '+fmtMsVal(tauFor(S,rangeMin))+' \u2013 '+fmtMsVal(tauFor(S,rangeMax))+'</div>':'')+'<div class="lbl">'+(fDel<0.999?'Console setting ('+rangeMin.toFixed(1)+'\u2013'+rangeMax.toFixed(1)+' J/cm\u00B2 at the skin). ':(isIPL?'Console setting. ':''))+'Fluence needed to fully kill follicles across the '+site.name.toLowerCase()+' depth range (easiest to hardest depth)</div>'+workLine(rangeMax)+'</div>';
+    if(rangeMax>effFmax){
+      flagHtml+=powerLimited
+        ? '<div class="flag warn">At this pulse duration and spot size, this '+diodePowerW.toFixed(0)+'W diode can deliver at most '+powerCeiling.toFixed(1)+' J/cm\u00B2 \u2014 covers only part of this range; a longer pulse duration, a smaller spot, or a higher-power device would raise the ceiling.</div>'
+        : '<div class="flag warn">This device\'s max fluence ('+FmaxConsole.toFixed(0)+' J/cm\u00B2) covers only part of this range \u2014 the hardest depths (up to '+fmtF(rangeMax)+' needed) may not fully clear in one session.</div>';
+    }
+    if(epiCeil<rangeMax){
+      flagHtml+='<div class="flag warn">Reaching the top of this range ('+fmtF(rangeMax)+') is estimated to exceed the epidermal caution limit ('+epiLim+'\u00B0C) \u2014 consider more aggressive cooling for the harder depths.</div>';
+    }
+    if(flagHtml===""){
+      flagHtml='<div class="flag ok">Achievable across the full depth range within device output and estimated epidermal caution limit.</div>';
+    }
+  }
+  flags.innerHTML=flagHtml;
+
+  // ---- Kill to 4 mm (24 Oct 2026, Mike's request) ----
+  // Lowest fluence that Kills every follicle with its DP between the site's
+  // maturity midpoint (z50) and 4 mm. Same per-depth Kill solver as the range
+  // above. Follicles shallower than z50 are excluded for the same reason as in
+  // the range: the depth-coupled matrix term makes immature follicles need
+  // hundreds to thousands of J/cm2 (they are caught in later sessions).
+  var Z_KILL_ALL=4.0;
+  var z4lo=Math.min(site.z50, Z_KILL_ALL), d4=[], n4=9;
+  for(i=0;i<n4;i++) d4.push(z4lo+(Z_KILL_ALL-z4lo)*i/(n4-1));
+  var F4=0;
+  for(i=0;i<d4.length;i++) F4=Math.max(F4, findMinF(S,[d4[i]],1,Math.max(0.1,Fmin*0.1),Math.max(Fmax,50)*3));
+  var d4Flag;
+  if(F4>effFmax){
+    d4Flag='<div class="flag bad">Above '+(powerLimited
+      ? 'this '+diodePowerW.toFixed(0)+'W diode\'s ceiling at this pulse duration and spot size ('+powerCeiling.toFixed(1)+' J/cm\u00B2) \u2014 try a longer pulse, a smaller spot or a higher-power device.'
+      : 'this device\'s max fluence ('+FmaxConsole.toFixed(0)+' J/cm\u00B2).')+'</div>';
+  } else if(epiCeil<F4){
+    d4Flag='<div class="flag warn">Estimated to exceed the epidermal caution limit ('+epiLim+'\u00B0C, reached at about '+fmtF(epiCeil)+') \u2014 improve cooling or lengthen the pulse.</div>';
+  } else {
+    d4Flag='<div class="flag ok">Within device output and the estimated epidermal caution limit.</div>';
+  }
+  var z4txt = z4lo<Z_KILL_ALL ? z4lo.toFixed(1)+'\u2013'+Z_KILL_ALL.toFixed(1)+' mm' : Z_KILL_ALL.toFixed(1)+' mm';
+  document.getElementById("depth4Out").innerHTML='<div class="rangebox"><div class="big">'+cF(F4).toFixed(1)+' J/cm\u00B2</div>'+(S.autoPW?'<div class="lbl" style="color:var(--text)">Device pulse width '+fmtMsVal(tauFor(S,F4))+'</div>':'')+
+    '<div class="lbl">'+(fDel<0.999?'Console setting ('+F4.toFixed(1)+' J/cm\u00B2 at the skin). ':(isIPL?'Console setting. ':''))+'Minimum fluence to Kill all mature follicles down to 4 mm (DP depth '+z4txt+')</div>'+(F4<=effFmax?workLine(F4):'')+'</div>'+d4Flag;
+
+  var epiAtMin=epiTempAt(S,rangeMin);
+  var epiAtMaxF=Math.min(rangeMax,effFmax);
+  var epiAtMax=(epiAtMaxF>0 && isFinite(epiAtMaxF))?epiTempAt(S,epiAtMaxF):null;
+  var epiHtml='<span>Peak epidermal temp @ '+fmtF(rangeMin)+': <b style="color:'+(epiAtMin>epiLim?'var(--bad)':'var(--text)')+'">'+epiAtMin.toFixed(1)+'\u00B0C</b></span>';
+  if(epiAtMax!=null && Math.abs(epiAtMaxF-rangeMin)>0.05){
+    epiHtml+='<span style="margin-left:18px;">@ '+fmtF(epiAtMaxF)+': <b style="color:'+(epiAtMax>epiLim?'var(--bad)':'var(--text)')+'">'+epiAtMax.toFixed(1)+'\u00B0C</b></span>';
+  }
+  document.getElementById("epiStats").innerHTML=epiHtml;
+
+  var rows='<tr><th>DP depth</th><th>Bulge @ '+cF(rangeMin).toFixed(1)+' J/cm\u00B2</th><th>DP @ '+cF(rangeMin).toFixed(1)+' J/cm\u00B2</th><th>F needed for Kill (this depth alone)'+(S.autoPW?' and device pulse width':'')+'</th></tr>';
+  for(i=0;i<depths.length;i++){
+    var res=outcomeAt(rangeMin,S,depths[i]);
+    var bT=tierFor(res.r.omega), dT=tierFor(res.r.omegaP);
+    var fNeeded=neededF[i];
+    rows+='<tr><td>'+depths[i].toFixed(2)+' mm</td>'+
+      '<td><span class="badge sm '+bT.id+'">'+bT.label+'</span></td>'+
+      '<td><span class="badge sm '+dT.id+'">'+dT.label+'</span></td>'+
+      '<td>'+(fNeeded>Math.max(Fmax,50)*2.9?'>'+cF(fNeeded).toFixed(0):cF(fNeeded).toFixed(1))+' J/cm\u00B2'+(S.autoPW?' ('+fmtMsVal(tauFor(S,fNeeded))+')':'')+'</td></tr>';
+  }
+  document.getElementById("popTable").innerHTML=rows;
+
+  var chartFmax=Math.max(FmaxConsole*1.3, cF(rangeMax)*1.3, cF(rangeMin)*1.3, 20);   // console units
+  var n=40, ppts=[];
+  for(var pi=0;pi<=n;pi++){
+    var Fv=chartFmax*pi/n;
+    var fr=popFractionsAt(Fv*fDel,S,depths);
+    ppts.push({F:Fv, kill:fr.kill, stun:fr.stun, null:fr["null"]});
+  }
+  drawChart(document.getElementById("chartPop"),{
+    xMin:0, xMax:chartFmax, xLog:false,
+    yMin:0, yMax:100, yLog:false,
+    xLabel:isIPL?"Console fluence setting (J/cm\u00B2)":"Fluence (J/cm\u00B2)", yLabel:"% of population",
+    xFmt:function(v){return v.toFixed(0);}, yFmt:function(v){return v.toFixed(0)+"%";},
+    hLines:[{y:TARGET_FRAC*100, color:"#4fb3ff", label:"target ("+(TARGET_FRAC*100).toFixed(0)+"%)"}],
+    vLines:(function(){
+      var v=[];
+      if(cF(rangeMin)<=chartFmax) v.push({x:cF(rangeMin),color:"#3ddc84",label:"min"});
+      if(cF(rangeMax)<=chartFmax) v.push({x:cF(rangeMax),color:"#eb5757",label:"max"});
+      return v;
+    })(),
+    series:[
+      {points:ppts.map(function(p){return {x:p.F,y:p.kill};}), color:"#3ddc84", width:2},
+      {points:ppts.map(function(p){return {x:p.F,y:p.stun};}), color:"#f2c94c", width:2},
+      {points:ppts.map(function(p){return {x:p.F,y:p.null};}), color:"#7a8290", width:1.4, dash:[4,3]}
+    ]
+  });
+}
+
+["Fmax","tau","spot","dW","dL","iplW","iplL","diodePower","iplThru","tri755","tri810","tri1064"].forEach(function(id){
+  document.getElementById(id).addEventListener("input", render);
+});
+[wlSel,fstSel,shadeSel,shaftSel,siteSel,txNoSel,document.getElementById("iplCal"),document.getElementById("pwMode")].forEach(function(el){ el.addEventListener("change", render); });
+window.addEventListener("resize", render);
+render();
+
+document.getElementById("engineVer").textContent="Physics engine "+ENGINE_VERSION+" \u00B7 "+ENGINE_SUMMARY;
+</script>
+
+</body></html>

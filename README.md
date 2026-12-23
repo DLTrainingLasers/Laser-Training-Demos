@@ -4,6 +4,6 @@ Free, public demo apps from The Laser-IPL Guys. Each app is a single web page th
 
 | App | Folder |
 | --- | --- |
-| Fluence Range Recommender: Preview (two builds) | `fluence-recommender-preview/` |
+| Fluence Range Recommender: Preview | `fluence-recommender-preview/` |
 
 The full editions are kept in a separate private repository for members.

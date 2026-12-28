@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<title>Fluence Recommender Preview_2612_2</title>
+<meta name="claude:search" content="Fluence Range Recommender preview for laser hair removal: choose the laser, spot, skin cooling, skin tone, hair and body site to see an estimated fluence range against the estimated skin injury threshold, plus a retreatment interval. Dark calculator page, also called the Fluence Recommender or fluence calculator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark;--bg:#0f1115;--panel:#171a21;--p2:#1e222b;--line:#2a2f3a;--text:#e8eaed;--muted:#a7b0bc;--accent:#4fb3ff;--good:#3ddc84;--warn:#f2c94c;--bad:#ff7070;--teal:#2dd4bf}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Arial,Helvetica,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.6rem;line-height:1.15;margin:0 0 6px}h2{font-size:1.05rem;margin:0 0 12px;color:var(--accent)}
+p{margin:0 0 12px}.sub,.note{color:var(--muted);font-size:.875rem}
+.banner{background:#0d3b4f;border:1px solid #1d5a73;border-radius:8px;padding:10px 14px;margin-bottom:18px;font-size:.875rem}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.row{margin-bottom:12px}.row label{display:flex;justify-content:space-between;gap:10px;font-size:.875rem;color:var(--muted);margin-bottom:4px}
+.row output{color:var(--text);white-space:nowrap}
+select,input[type=number]{width:100%;min-height:44px;font:inherit;background:var(--p2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.box{background:var(--p2);border-radius:10px;padding:16px;text-align:center;margin-bottom:12px}
+.big{font-size:1.8rem;font-weight:700;line-height:1.2}.lbl{color:var(--muted);font-size:.875rem;margin-top:6px}
+.flag{padding:10px 12px;border-radius:8px;font-size:.9rem;margin-bottom:12px}
+.ok{background:#173526;color:var(--good)}.warn{background:#3a321b;color:var(--warn)}.bad{background:#402024;color:#ff9a9a}
+.ice{color:var(--accent);font-weight:700}
+.bar{position:relative;height:16px;border-radius:4px;background:var(--p2);overflow:hidden;margin:4px 0 10px}.bar i{position:absolute;top:0;bottom:0}
+[hidden]{display:none!important}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style></head><body><div class="wrap">
+<div class="banner"><b>Preview build.</b> This demo covers the 694&nbsp;nm ruby, 810&nbsp;nm diode and tri-wavelength (755/810/1064&nbsp;nm) diode. The full tool covers more wavelengths, IPL systems and additional clinical detail. Get in touch to learn more.</div>
+<h1>Fluence Range Recommender</h1>
+<p class="sub">Choose the device and client details to see the estimated fluence range for hair removal, and how it compares with the estimated skin injury threshold.</p>
+<div class="grid"><div class="card">
+<h2>Laser device</h2>
+<div class="row"><label for="wl">Wavelength</label><select id="wl"></select></div>
+<p class="note" id="triNote">Modelled with a fixed output split of 1 : 1 : 0.3 (755 : 810 : 1064 nm). Your device may differ.</p>
+<div class="row"><label for="Fmax">Device max fluence <output id="Fmax_v"></output></label><input type="range" id="Fmax" min="10" max="150" value="120"></div>
+<div class="row" id="pwRow"><label for="pwMode">Pulse width</label><select id="pwMode"><option value="auto">Set by the device (follows the fluence)</option><option value="manual">I set it myself</option></select></div>
+<div class="row" id="tauRow"><label for="tau">Pulse duration <output id="tau_v"></output></label><input type="range" id="tau" min="0" max="100" value="77"></div>
+<div class="row" id="spotRow"><label for="spot">Spot size <output id="spot_v"></output></label><input type="range" id="spot" min="3" max="25" step="0.5" value="20"></div>
+<div id="diodeRows">
+<div class="row"><label for="dW">Spot width <output id="dW_v"></output></label><input type="range" id="dW" min="5" max="50" value="12"></div>
+<div class="row"><label for="dL">Spot length <output id="dL_v"></output></label><input type="range" id="dL" min="5" max="100" value="20"></div>
+<div class="row"><label for="power">Diode output power <output id="power_v"></output></label><input type="range" id="power" min="200" max="5000" step="10" value="720"></div>
+<p class="note" id="powNote"></p></div>
+<div class="row"><label for="cool">Skin cooling</label><select id="cool"></select></div>
+<div class="row" id="tipRow"><label for="tipT">Tip temperature after repeated shots (°C)</label><input type="number" id="tipT" min="0" max="37" value="20"></div>
+<p class="note" id="coolNote"></p>
+<h2>Client</h2>
+<div class="row"><label for="tone">Skin tone (melanin scale, not Fitzpatrick)</label><select id="tone"></select></div>
+<div class="row"><label for="shade">Hair shade</label><select id="shade"></select></div>
+<div class="row"><label for="shaft">Shaft thickness</label><select id="shaft"></select></div>
+<div class="row"><label for="site">Body site</label><select id="site"></select></div>
+</div><div>
+<p class="ice" id="iceNote"></p>
+<div class="card" aria-live="polite"><h2>Recommended fluence range</h2>
+<div id="out"></div><div id="cmp"></div><div id="out4"></div>
+<p class="note">The range runs from the fluence needed to fully kill follicles at the shallowest typical depth for the site to that needed at the deepest. The second figure covers all mature follicles down to 4 mm.</p>
+<p class="note"><b>These are model estimates, not validated safety limits.</b> Always follow your device manufacturer's guidance and use a test patch.</p>
+</div></div></div>
+<div class="card"><h2>Retreatment interval</h2>
+<div class="row"><label for="tx">Which treatment number is this?</label><select id="tx"></select></div><div id="interval"></div></div>
+<p class="note" id="ver">Fluence Recommender Preview_2612_2 · results pre-calculated with Physics Engine_2612_1</p>
+</div>
+<script src="results.js"></script>
+<script>
+"use strict";{
+const $=i=>document.getElementById(i),M=RESULTS.meta;
+const dec=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new Uint16Array(u.buffer)};
+const K=dec(RESULTS.K),E=dec(RESULTS.E);
+const fill=(id,a,v)=>{$(id).innerHTML=a.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('');$(id).value=v};
+fill('wl',M.wls,'810');fill('cool',M.cools,'ice');fill('tone',M.tones,'II');fill('shade',M.shades,'black');fill('shaft',M.shafts,'thick');fill('site',M.sites.map(s=>[s.id,s.n]),'axilla');
+fill('tx',Array.from({length:14},(_,i)=>[i+1,'Treatment '+(i+1)]),1);
+// position on a log grid: [index, fraction]
+const pos=(g,x)=>{x=Math.min(g[g.length-1],Math.max(g[0],x));let i=0;while(i<g.length-2&&x>g[i+1])i++;return[i,Math.log(x/g[i])/Math.log(g[i+1]/g[i])]};
+const mix=(a,b,f)=>f<1e-9?a:f>1-1e-9?b:(a>65000||b>65000)?65535:Math.exp(Math.log(a)*(1-f)+Math.log(b)*f);
+const val=v=>v>65000?Infinity:v/100;
+const idx=(a,v)=>a.findIndex(o=>(o.id||o[0])===v);
+const nT=M.TK.length,nE=M.TE.length;
+function kill(base,D,t,k){const[d,fd]=pos(M.DN,D),[i,fi]=pos(M.TK,t),g=(a,b)=>K[(((base*M.DN.length)+a)*nT+b)*3+k];
+ const A=mix(g(d,i),g(d,i+1),fi),B=mix(g(d+1,i),g(d+1,i+1),fi);if(A>65000||B>65000)return fd<1e-9?val(A):fd>1-1e-9?val(B):Infinity;
+ const a=M.DN[d],b=M.DN[d+1],x=Math.min(b,Math.max(a,D)),q=(1/a-1/x)/(1/a-1/b);return val((Math.sqrt(A)*(1-q)+Math.sqrt(B)*q)**2)}
+function skin(mode,wl,tone,t,k){const[i,f]=pos(M.TE,t),g=a=>E[(((mode*3+wl)*6+tone)*nE+a)*2+k];return val(mix(g(i),g(i+1),f))}
+// pulse width follows fluence: lowest F at which F reaches the looked-up value for its own pulse width
+function solve(fn,s){if(!s.auto)return fn(s.tau);let lo=0.3;const ok=F=>F>=fn(Math.max(.1,F/s.irr*1000));
+ for(let F=.3;F<=650;F*=1.03){if(ok(F)){let hi=F;for(let n=0;n<30;n++){const m=(lo+hi)/2;ok(m)?hi=m:lo=m}return hi}lo=F}return Infinity}
+const ms=t=>(t<10?t.toFixed(1):Math.round(t))+' ms',J=F=>F.toFixed(1)+' J/cm²';
+const tauVal=p=>Math.round(Math.pow(10,-.3+p/100*3)*10)/10;
+function modesFor(c,T){const L=['ice','ice_tip','tip','cryo','air','none'];if(c!=='tip_warm')return[[L.indexOf(c),1]];
+ let i=0;while(i<M.WT.length-2&&T>M.WT[i+1])i++;const f=(T-M.WT[i])/(M.WT[i+1]-M.WT[i]);return[[6+i,1-f],[7+i,f]]}
+function result(){
+ const wl=idx(M.wls,$('wl').value),tone=idx(M.tones,$('tone').value),sh=idx(M.shades,$('shade').value),sf=idx(M.shafts,$('shaft').value),si=idx(M.sites,$('site').value);
+ const diode=wl>0,w=+$('dW').value,l=+$('dL').value,sp=+$('spot').value,P=+$('power').value,area=w*l/100;
+ const s={auto:diode&&$('pwMode').value==='auto',irr:P/area,tau:tauVal(+$('tau').value)},D=diode?Math.min(w,l)/10:sp/10;
+ const base=(((wl*6+tone)*7+sh)*3+sf)*7+si,Fmax=+$('Fmax').value;
+ const F=[0,1,2].map(k=>solve(t=>kill(base,D,t,k),s));
+ let T=parseFloat($('tipT').value);T=isFinite(T)?Math.max(0,Math.min(37,T)):20;
+ const thr=(c,k)=>{const m=modesFor(c,T);return solve(t=>{let a=0;for(const[i,f]of m)if(f)a+=f*skin(i,wl,tone,t,k);return a},s)};
+ const c=$('cool').value,cap=diode&&!s.auto?s.irr*s.tau/1000:Infinity;
+ const less=c==='ice_tip'?'ice':/^tip/.test(c)?'none':null;
+ return{F,caution:Math.max(1,thr(c,0)),injury:Math.max(1,thr(c,1)),noTip:less?Math.max(1,thr(less,1)):null,less,eff:Math.min(Fmax,cap),cap,Fmax,s,area,P,diode,c,T,tone,site:M.sites[si],fine:$('shaft').value==='fine',start:modesFor(c,T).reduce((a,[i,f])=>a+f*M.start[i],0)}}
+window.fluenceResult=result;
+function skinFlag(r,lo,hi){
+ const adv=' Cool the skin more thoroughly, or use a longer pulse or wavelength.';
+ if(r.injury<=lo)return['bad',`Skin injury is likely across this whole range: the estimated threshold is about ${J(r.injury)}.`+adv];
+ if(r.injury<hi)return['bad',`Skin injury is likely before the top of this range: the estimated threshold is about ${J(r.injury)}.`+adv];
+ if(r.caution<hi)return['warn',`The top of this range is close to the estimated skin injury threshold (caution from about ${J(r.caution)}).`+adv];
+ if(r.noTip&&r.noTip<hi)return['warn',`Clear only if the tip really stays at ${r.c==='tip_warm'?r.T:5} °C in full contact. ${r.less==='ice'?'With ice packs but no tip cooling':'With no cooling'}, injury is likely above about ${J(r.noTip)}.`];
+ return null}
+const flag=f=>`<div class="flag ${f[0]}">${f[1]}</div>`;
+function render(){
+ const r=result(),s=r.s,tri=$('wl').value==='tri';
+ $('triNote').hidden=!tri;$('pwRow').hidden=!r.diode;$('diodeRows').hidden=!r.diode;$('spotRow').hidden=r.diode;$('tauRow').hidden=s.auto;$('tipRow').hidden=r.c!=='tip_warm';
+ $('Fmax_v').textContent=r.Fmax+' J/cm²';$('tau_v').textContent=ms(s.tau);$('spot_v').textContent=$('spot').value+' mm';$('dW_v').textContent=$('dW').value+' mm';$('dL_v').textContent=$('dL').value+' mm';$('power_v').textContent=r.P+' W';
+ $('powNote').textContent=s.auto?`At this power and spot size, 30 J/cm² takes about ${ms(30/s.irr*1000)}.`:`At ${ms(s.tau)} this device can deliver up to ${J(r.cap)}.`;
+ const cs=M.tones[r.tone][2],tn=r.tone+1,ice=/^ice/.test(r.c);
+ $('iceNote').textContent=ice?`Apply ice packs for at least ${cs} seconds before treatment (skin tone ${tn}), and again for at least ${Math.max(60,cs)} seconds straight after it.${r.c==='ice'?" Don't rely on the handpiece tip to cool the skin: tips warm up quickly with repeated shots.":''}`
+  :r.c==='none'?`No skin cooling selected. Ice packs before and after treatment are recommended (at least ${cs} seconds before for skin tone ${tn}).`:'Ice packs after treatment (at least 60 seconds) are still recommended.';
+ $('coolNote').textContent=`Estimated skin temperature just before the pulse: ${Math.round(r.start)} °C.`+(/^(tip|ice_tip)$/.test(r.c)?' Choose this only if your device actively keeps the tip cold: many tips warm up after 10–30 shots.':'');
+ const[lo,hi,F4]=r.F,pw=(a,b)=>s.auto?`<div class="lbl">Device pulse width ${ms(a/s.irr*1000)}${b?' – '+ms(b/s.irr*1000):''}</div>`:'';
+ const work=F=>{const a=F*1.15,b=F*1.25,t=r.fine?b:a,w=[];if(t>r.eff)w.push('above what this device can deliver');
+  return`<div class="lbl">Suggested working fluence: <b>${a.toFixed(1)}–${J(b)}</b>, 15–25% above the kill fluence${r.fine?' (fine hair: aim for the upper end)':''}.${w.length?` <span style="color:var(--warn)">This is ${w.join(' and ')}.</span>`:''}</div>${b>r.injury?`<div class="flag bad" style="margin:10px 0 0"><b>Warning: ${a>r.injury?'this working fluence is':'the top of this working fluence is'} above the estimated skin injury threshold (about ${J(r.injury)}). Burns are likely.</b></div>`:b>r.caution?`<div class="flag warn" style="margin:10px 0 0"><b>Caution: this working fluence is close to the estimated skin injury threshold (about ${J(r.injury)}).</b></div>`:''}`};
+ const over=r.cap<r.Fmax?'Try a longer pulse, a smaller spot or a higher-power device.':'Try a higher-power device or a smaller spot.';
+ let h;
+ if(lo>r.eff)h=`<div class="box"><div class="big" style="color:var(--bad)">Not achievable</div><div class="lbl">This device can deliver up to ${J(r.eff)} at these settings. The range needed ${isFinite(lo)&&lo<=300?`starts at about ${J(lo)}`:'is far higher'}.</div></div>`+flag(['bad',over]);
+ else{const f=skinFlag(r,lo,hi);h=`<div class="box"><div class="big" style="color:var(--${!f?'good':f[0]})">${lo.toFixed(1)} – ${isFinite(hi)?J(hi):'over 650 J/cm²'}</div>${isFinite(hi)?pw(lo,hi):''}<div class="lbl">Fluence needed to fully kill follicles across the ${r.site.n.toLowerCase()} depth range</div>${isFinite(hi)?work(hi):''}</div>`;
+  if(hi>r.eff)h+=flag(['warn',`This device can deliver up to ${J(r.eff)}, which covers only part of this range.`]);
+  if(f)h+=flag(f);else if(hi<=r.eff)h+=flag(['ok','Within device output and clear of the estimated skin injury threshold.'])}
+ $('out').innerHTML=h;
+ const show=lo<=r.eff&&isFinite(hi),mx=Math.max(hi,Math.min(isFinite(r.injury)?r.injury:0,hi*2))*1.15,p=x=>Math.min(100,x/mx*100);
+ $('cmp').innerHTML=show?`<div class="note">Fluence range</div><div class="bar"><i style="left:${p(lo)}%;width:${p(hi)-p(lo)}%;background:var(--accent)"></i></div><div class="note">${r.injury<=mx?`Skin injury likely above about ${J(r.injury)}`:'Skin injury threshold is well above this range'}</div><div class="bar"><i style="left:${p(r.injury)}%;right:0;background:var(--bad)"></i></div>`:'';
+ if(F4>r.eff)h=`<div class="box"><div class="big" style="color:var(--bad)">${F4<=300?J(F4):'Not achievable'}</div><div class="lbl">Minimum fluence for all mature follicles down to 4 mm. This is above what the device can deliver at these settings.</div></div>`;
+ else{const f=skinFlag(r,F4,F4);h=`<div class="box"><div class="big" style="color:var(--${!f?'good':f[0]})">${J(F4)}</div>${pw(F4)}<div class="lbl">Minimum fluence for all mature follicles down to 4 mm</div>${work(F4)}</div>`+(f?flag([f[0],f[1].replace('across this whole range','at this fluence').replace('The top of this range','This fluence')]):'')}
+ $('out4').innerHTML=h;
+ const c=r.site.c,n=+$('tx').value;
+ $('interval').innerHTML=c?`<div class="box"><div class="big">${c.rec} weeks</div><div class="lbl">Recommended interval before treatment ${n+1}. Practical window: ${c.lo}–${c.hi} weeks.</div><div class="lbl">Expected course length: about ${c.len} weeks. Elapsed so far: about ${(n-1)*c.rec} weeks.</div></div>${c.note?`<p class="note">${c.note}</p>`:''}<p class="note">Based on the hair cycle for this site (active growth about ${c.a} weeks), not the settings above.</p>`:`<p class="note">No established hair-cycle timing for this site yet, so no interval is given.</p>`}
+document.querySelectorAll('select,input').forEach(e=>e.addEventListener('input',render));render()}
+</script>
+</body></html>
